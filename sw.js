@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pecunic-cache-v2';
+const CACHE_NAME = 'pecunic-cache-v3';
 const ASSETS = [
   './',
   './index.html',

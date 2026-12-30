@@ -806,6 +806,14 @@
       .nav-btn { padding: 7px 10px; font-size: 12px; }
     }
   </style>
+  <meta name="theme-color" content="#2A4426" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pecunic" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="1000296668_2_2.png" />
+  <link rel="apple-touch-icon" href="1000296668_2_2.png" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
@@ -815,7 +823,7 @@
       <div class="header-top">
         <div class="brand">
           <div class="brand-logo" aria-label="Logotipo oficial de Pecunic">
-            <img id="header-logo-img" src="1000296668_2.png" alt="Pecunic logo" onerror="handleLogoFallback(this, 'header-logo-svg')" />
+            <img id="header-logo-img" src="1000296668_2_2.png" alt="Pecunic logo" onerror="handleLogoFallback(this, 'header-logo-svg')" />
             <svg id="header-logo-svg" class="hidden" viewBox="0 0 64 64" width="100%" height="100%" aria-label="Pecunic">
               <rect width="64" height="64" rx="8" fill="#2A4426"/>
               <rect x="5" y="5" width="54" height="54" rx="5" fill="none" stroke="#F8F4EC" stroke-width="2.5" stroke-dasharray="4 3"/>
@@ -897,6 +905,8 @@
             <button class="btn btn-primary" onclick="openEditModal(null)" data-i18n="btnAdd">+ Añadir pieza</button>
             <button class="btn" onclick="exportCSV()">CSV</button>
             <button class="btn" onclick="exportJSON()">JSON</button>
+            <button class="btn" onclick="document.getElementById('import-json-input').click()">Importar JSON</button>
+            <input type="file" id="import-json-input" accept="application/json,.json" class="hidden" onchange="importJSONFile(event)" />
           </div>
         </div>
 
@@ -1104,7 +1114,7 @@
         <h2 class="serif" style="font-size:1.2rem;margin-bottom:10px;">Identidad de Marca</h2>
         <div class="admin-brand-note">
           <div class="brand-logo" style="width:42px;height:42px;">
-            <img src="1000296668_2.png" alt="Pecunic logo" onerror="handleLogoFallback(this, 'cfg-logo-svg')" />
+            <img src="1000296668_2_2.png" alt="Pecunic logo" onerror="handleLogoFallback(this, 'cfg-logo-svg')" />
             <svg id="cfg-logo-svg" class="hidden" viewBox="0 0 64 64" width="100%" height="100%">
               <rect width="64" height="64" rx="8" fill="#2A4426"/>
               <rect x="5" y="5" width="54" height="54" rx="5" fill="none" stroke="#F8F4EC" stroke-width="2.5" stroke-dasharray="4 3"/>
@@ -1172,6 +1182,31 @@
             <button type="button" class="btn btn-primary" onclick="addFriend()">Añadir</button>
           </div>
           <div id="friends-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="drive-sync-panel">
+        <h2 class="serif" style="font-size:1.2rem;margin-bottom:8px;">Sincronización con Google Drive (Web + Móvil)</h2>
+        <p style="font-size:12.5px;color:var(--text-sepia-muted);margin-bottom:12px;">
+          Mantiene <code>localStorage</code> como caché offline y guarda/recupera <strong>pecunic_datos.json</strong> en el espacio oculto de tu Google Drive (<code>drive.appdata</code>).
+        </p>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="form-full">
+            <label class="filter-label">Google OAuth Client ID (Web)</label>
+            <input type="text" id="cfg-drive-client-id" placeholder="Ej: 1234567890-xxxx.apps.googleusercontent.com" oninput="updateDriveConfig()" />
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+          <button type="button" class="btn btn-primary" onclick="exportDriveJSON()">Actualizar / Descargar pecunic_datos.json (para Drive)</button>
+          <button type="button" class="btn btn-success" onclick="document.getElementById('import-json-input').click()">Cargar desde Drive / Archivo JSON</button>
+          <span style="font-size:12px;color:var(--text-sepia-muted);">Sin OAuth ni facturación</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" class="btn btn-sm" onclick="connectGoogleDrive()">Conectar Google Drive (OAuth)</button>
+          <button type="button" class="btn btn-success btn-sm" id="btn-drive-sync" onclick="syncWithGoogleDrive()" disabled>Sincronizar ahora</button>
+          <button type="button" class="btn btn-sm" id="btn-drive-pull" onclick="downloadFromGoogleDrive()" disabled>Descargar desde Drive</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-drive-logout" onclick="disconnectGoogleDrive()" disabled>Desconectar</button>
+          <span id="drive-status" style="font-size:12px;color:var(--text-sepia-muted);margin-left:auto;">Estado: Local (sin conectar)</span>
         </div>
       </div>
 
@@ -1519,7 +1554,9 @@
       pais: '',
       privacidad: 'privado',
       ageOk: false,
-      consent: false
+      consent: false,
+      driveClientId: '',
+      driveLastSync: ''
     };
     let typeFilter = 'todos';
     let statsFilter = 'todos';
@@ -2124,6 +2161,8 @@
       document.getElementById('cfg-pais').value = config.pais;
       document.getElementById('cfg-privacidad').value = config.privacidad;
       document.getElementById('cfg-age-ok').checked = !!config.ageOk;
+      document.getElementById('cfg-drive-client-id').value = config.driveClientId || '';
+      refreshDriveButtons();
       renderFriends();
     }
     function updateProfile() {
@@ -2192,11 +2231,289 @@
       showToast('CSV exportado.', 'success');
     }
     function exportJSON() {
+      const payload = {
+        version: 2,
+        updatedAt: new Date().toISOString(),
+        items,
+        wishes,
+        friends,
+        config
+      };
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ items, wishes, friends, config }, null, 2)], { type: 'application/json' }));
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       a.download = 'pecunic_datos.json';
       a.click();
-      showToast('JSON exportado.', 'success');
+      showToast('JSON exportado (pecunic_datos.json).', 'success');
+    }
+
+    function exportDriveJSON() {
+      exportJSON();
+      showToast('Guarda o sobrescribe pecunic_datos.json en tu carpeta de Google Drive.', 'info');
+    }
+
+    function importJSONFile(ev) {
+      const file = ev && ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || (!Array.isArray(data.items) && !Array.isArray(data.wishes))) {
+            throw new Error('El archivo no tiene el formato válido de Pecunic.');
+          }
+          const applyData = () => {
+            if (Array.isArray(data.items)) items = data.items;
+            if (Array.isArray(data.wishes)) wishes = data.wishes;
+            if (Array.isArray(data.friends)) friends = data.friends;
+            if (data.config && typeof data.config === 'object') {
+              const keepClientId = config.driveClientId || '';
+              config = Object.assign(config, data.config);
+              if (keepClientId && !config.driveClientId) config.driveClientId = keepClientId;
+            }
+            saveState();
+            applyBrandingAndI18n();
+            renderCatalog();
+            renderStats();
+            renderWishes();
+            renderConfig();
+            showToast('Colección cargada desde JSON.', 'success');
+          };
+
+          if (typeof openConfirm === 'function') {
+            openConfirm(
+              'Cargar colección desde JSON',
+              `Se reemplazarán los datos locales actuales por los de "${file.name}". ¿Continuar?`,
+              applyData
+            );
+          } else {
+            applyData();
+          }
+        } catch (err) {
+          showToast(err.message || 'Error al leer el archivo JSON.', 'error');
+        } finally {
+          ev.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+
+    /* =========================================================================
+       SINCRONIZACIÓN CON GOOGLE DRIVE (drive.appdata + GIS OAuth2)
+       ========================================================================= */
+    const DRIVE_FILE_NAME = 'pecunic_datos.json';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+    let driveTokenClient = null;
+    let driveAccessToken = '';
+
+    function setDriveStatus(text) {
+      const el = document.getElementById('drive-status');
+      if (el) el.textContent = 'Estado: ' + text;
+    }
+
+    function refreshDriveButtons() {
+      const hasClient = !!(config.driveClientId || '').trim();
+      const connected = !!driveAccessToken;
+      const syncBtn = document.getElementById('btn-drive-sync');
+      const pullBtn = document.getElementById('btn-drive-pull');
+      const outBtn = document.getElementById('btn-drive-logout');
+      if (syncBtn) syncBtn.disabled = !(hasClient && connected);
+      if (pullBtn) pullBtn.disabled = !(hasClient && connected);
+      if (outBtn) outBtn.disabled = !connected;
+    }
+
+    function updateDriveConfig() {
+      const inp = document.getElementById('cfg-drive-client-id');
+      if (!inp) return;
+      config.driveClientId = inp.value.trim();
+      saveState();
+      refreshDriveButtons();
+    }
+
+    function ensureDriveToken(interactive = true) {
+      return new Promise((resolve, reject) => {
+        const clientId = (config.driveClientId || '').trim();
+        if (!clientId) {
+          reject(new Error('Introduce primero tu Google OAuth Client ID.'));
+          return;
+        }
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          reject(new Error('No se ha cargado Google Identity Services (revisa tu conexión).'));
+          return;
+        }
+        driveTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: DRIVE_SCOPE,
+          callback: (resp) => {
+            if (resp && resp.access_token) {
+              driveAccessToken = resp.access_token;
+              refreshDriveButtons();
+              setDriveStatus('Conectado a Drive');
+              resolve(driveAccessToken);
+            } else {
+              reject(new Error('No se obtuvo token de Google Drive.'));
+            }
+          }
+        });
+        driveTokenClient.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+      });
+    }
+
+    async function connectGoogleDrive() {
+      try {
+        setDriveStatus('Conectando...');
+        await ensureDriveToken(true);
+        showToast('Conectado a Google Drive.', 'success');
+      } catch (err) {
+        setDriveStatus('Error de conexión');
+        showToast(err.message || 'Error al conectar con Drive.', 'error');
+      }
+    }
+
+    function disconnectGoogleDrive() {
+      if (driveAccessToken && window.google && google.accounts && google.accounts.oauth2) {
+        google.accounts.oauth2.revoke(driveAccessToken, () => {});
+      }
+      driveAccessToken = '';
+      refreshDriveButtons();
+      setDriveStatus('Desconectado (solo local)');
+      showToast('Sesión de Drive cerrada.', 'info');
+    }
+
+    async function findDriveBackupFile() {
+      const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime)`, {
+        headers: { Authorization: `Bearer ${driveAccessToken}` }
+      });
+      if (!res.ok) throw new Error('Error al consultar archivos en Drive.');
+      const data = await res.json();
+      return (data.files && data.files[0]) || null;
+    }
+
+    function buildPayload() {
+      const updatedAt = new Date().toISOString();
+      config.driveLastSync = updatedAt;
+      return {
+        version: 2,
+        updatedAt,
+        items,
+        wishes,
+        friends,
+        config
+      };
+    }
+
+    async function uploadToGoogleDrive(existingFileId = null) {
+      const payload = buildPayload();
+      const boundary = 'pecunic_boundary_' + Date.now();
+      const metadata = existingFileId
+        ? { name: DRIVE_FILE_NAME }
+        : { name: DRIVE_FILE_NAME, parents: ['appDataFolder'] };
+
+      const body =
+        `--${boundary}\r\n` +
+        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\n` +
+        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(payload, null, 2)}\r\n` +
+        `--${boundary}--`;
+
+      const url = existingFileId
+        ? `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`
+        : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+      const method = existingFileId ? 'PATCH' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          Authorization: `Bearer ${driveAccessToken}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`
+        },
+        body
+      });
+      if (!res.ok) throw new Error('Error al subir el respaldo a Drive.');
+      saveState();
+      return payload.updatedAt;
+    }
+
+    async function downloadFromGoogleDrive() {
+      try {
+        if (!driveAccessToken) await ensureDriveToken(false);
+        setDriveStatus('Descargando...');
+        const file = await findDriveBackupFile();
+        if (!file) {
+          setDriveStatus('Sin respaldo en Drive');
+          showToast('No existe pecunic_datos.json en Drive todavía.', 'info');
+          return;
+        }
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+          headers: { Authorization: `Bearer ${driveAccessToken}` }
+        });
+        if (!res.ok) throw new Error('Error al descargar el respaldo.');
+        const data = await res.json();
+        if (Array.isArray(data.items)) items = data.items;
+        if (Array.isArray(data.wishes)) wishes = data.wishes;
+        if (Array.isArray(data.friends)) friends = data.friends;
+        if (data.config) {
+          const keepClientId = config.driveClientId;
+          config = Object.assign(config, data.config);
+          if (keepClientId) config.driveClientId = keepClientId;
+        }
+        saveState();
+        applyBrandingAndI18n();
+        renderCatalog();
+        renderStats();
+        renderWishes();
+        renderConfig();
+        setDriveStatus('Sincronizado desde Drive');
+        showToast('Colección restaurada desde Google Drive.', 'success');
+      } catch (err) {
+        setDriveStatus('Error al descargar');
+        showToast(err.message || 'Error al descargar desde Drive.', 'error');
+      }
+    }
+
+    async function syncWithGoogleDrive() {
+      try {
+        if (!driveAccessToken) await ensureDriveToken(false);
+        setDriveStatus('Sincronizando...');
+        const remoteFile = await findDriveBackupFile();
+        let remoteData = null;
+        if (remoteFile) {
+          const r = await fetch(`https://www.googleapis.com/drive/v3/files/${remoteFile.id}?alt=media`, {
+            headers: { Authorization: `Bearer ${driveAccessToken}` }
+          });
+          if (r.ok) remoteData = await r.json();
+        }
+
+        const localTime = Date.parse(config.driveLastSync || 0) || 0;
+        const remoteTime = remoteData && remoteData.updatedAt ? Date.parse(remoteData.updatedAt) : 0;
+
+        if (remoteData && remoteTime > localTime) {
+          if (Array.isArray(remoteData.items)) items = remoteData.items;
+          if (Array.isArray(remoteData.wishes)) wishes = remoteData.wishes;
+          if (Array.isArray(remoteData.friends)) friends = remoteData.friends;
+          const keepClientId = config.driveClientId;
+          config = Object.assign(config, remoteData.config || {});
+          if (keepClientId) config.driveClientId = keepClientId;
+          saveState();
+          applyBrandingAndI18n();
+          renderCatalog();
+          renderStats();
+          renderWishes();
+          renderConfig();
+          setDriveStatus('Actualizado desde Drive');
+          showToast('Había una versión más reciente en Drive; se ha descargado.', 'success');
+        } else {
+          const ts = await uploadToGoogleDrive(remoteFile ? remoteFile.id : null);
+          setDriveStatus('Subido ' + new Date(ts).toLocaleTimeString('es-ES'));
+          showToast('Colección guardada en Google Drive.', 'success');
+        }
+      } catch (err) {
+        setDriveStatus('Error al sincronizar');
+        showToast(err.message || 'Error al sincronizar con Drive.', 'error');
+      }
     }
 
     /* =========================================================================
@@ -2209,6 +2526,13 @@
     loadState();
     applyBrandingAndI18n();
     renderCatalog();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
