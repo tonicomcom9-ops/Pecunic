@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pecunic — The art of collecting</title>
+  <style>
+    /* =========================================================================
+       PALETA Y ESTILO CLÁSICO NUMISMÁTICO CLARO — Pecunic (CSS NATIVO)
+       Sin Tailwind ni librerías externas para garantizar carga instantánea.
+       ========================================================================= */
+    :root {
+      --bg-pergamino: #F8F4EC;
+      --bg-pergamino-alt: #EFE8D9;
+      --bg-marfil: #FFFDF9;
+      --text-sepia: #2C241B;
+      --text-sepia-muted: #665847;
+      --border-arena: #DED2BE;
+      --border-arena-dark: #C8B69A;
+      --accent-bronce: #8C6B32;
+      --accent-bronce-hover: #725420;
+      --accent-bronce-soft: #F5ECD9;
+      --color-bosque: #2A4426;
+      --color-ganancia: #2A623D;
+      --color-ganancia-bg: #E7F0EA;
+      --color-perdida: #8B2635;
+      --color-perdida-bg: #F6E6E8;
+      --shadow-sm: 0 2px 6px rgba(44, 36, 27, 0.06);
+      --shadow-md: 0 6px 18px rgba(44, 36, 27, 0.10);
+      --shadow-lg: 0 14px 36px rgba(44, 36, 27, 0.18);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-pergamino);
+      color: var(--text-sepia);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(rgba(140, 107, 50, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    h1, h2, h3, h4, .serif { font-family: var(--font-serif); }
+    a { color: var(--accent-bronce); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .hidden { display: none !important; }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* =========================================================================
+       CABECERA FIJA Y NAVEGACIÓN (SIN SELECTORES DE IDIOMA/DIVISA)
+       ========================================================================= */
+    header {
+      background: var(--bg-marfil);
+      border-bottom: 2px solid var(--border-arena);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--color-bosque);
+      border: 2px solid var(--border-arena-dark);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-greeting {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      color: var(--text-sepia);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-greeting .accent { color: var(--color-bosque); }
+
+    .brand-slogan {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--accent-bronce);
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 0 12px;
+      border-top: 1px solid var(--border-arena);
+    }
+
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sepia-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-pergamino);
+      color: var(--text-sepia);
+      border-color: var(--border-arena);
+    }
+
+    .nav-btn.active {
+      background: var(--color-bosque);
+      color: #FFFDF9;
+      border-color: var(--color-bosque);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-badge {
+      background: var(--bg-pergamino-alt);
+      color: var(--text-sepia);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active .nav-badge {
+      background: rgba(255, 253, 249, 0.22);
+      color: #FFFDF9;
+    }
+
+    /* =========================================================================
+       BOTONES Y FORMULARIOS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-arena-dark);
+      background: var(--bg-marfil);
+      color: var(--text-sepia);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { border-color: var(--accent-bronce); background: var(--bg-pergamino); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .btn-primary {
+      background: var(--accent-bronce);
+      color: #FFFDF9;
+      border-color: var(--accent-bronce);
+    }
+    .btn-primary:hover { background: var(--accent-bronce-hover); border-color: var(--accent-bronce-hover); color: #FFFDF9; }
+
+    .btn-success {
+      background: var(--color-bosque);
+      color: #FFFDF9;
+      border-color: var(--color-bosque);
+    }
+    .btn-success:hover { filter: brightness(1.1); color: #FFFDF9; }
+
+    .btn-danger {
+      background: var(--color-perdida-bg);
+      color: var(--color-perdida);
+      border-color: #D7ABB1;
+    }
+    .btn-danger:hover { background: var(--color-perdida); color: #FFFDF9; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-arena-dark);
+      background: var(--bg-pergamino);
+      color: var(--text-sepia);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-bronce);
+      background: #fff;
+    }
+
+    .filter-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-sepia-muted);
+      margin-bottom: 4px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sepia);
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       CONTENIDO PRINCIPAL, PANELES Y KPIs
+       ========================================================================= */
+    main { flex: 1; padding: 20px 0 36px; }
+
+    .panel {
+      background: var(--bg-marfil);
+      border: 1px solid var(--border-arena);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-marfil);
+      border: 1px solid var(--border-arena);
+      border-top: 3px solid var(--accent-bronce);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.green { border-top-color: var(--color-ganancia); }
+    .kpi-card.red { border-top-color: var(--color-perdida); }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-sepia-muted);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-sepia);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-sepia-muted);
+      margin-top: 2px;
+    }
+
+    .text-pos { color: var(--color-ganancia); font-weight: 700; }
+    .text-neg { color: var(--color-perdida); font-weight: 700; }
+
+    /* =========================================================================
+       FILTROS DE TIPO (TODOS / BILLETES / MONEDAS / SELLOS)
+       ========================================================================= */
+    .type-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border-arena-dark);
+      background: var(--bg-pergamino);
+      color: var(--text-sepia-muted);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover { border-color: var(--accent-bronce); color: var(--text-sepia); }
+    .pill-btn.active {
+      background: var(--color-bosque);
+      color: #FFFDF9;
+      border-color: var(--color-bosque);
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-box { flex: 1; min-width: 220px; }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-arena);
+      align-items: center;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-arena-dark);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-pergamino);
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sepia-muted);
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: var(--bg-marfil);
+      color: var(--color-bosque);
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       TARJETAS DE GALERÍA
+       ========================================================================= */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .item-card {
+      background: var(--bg-marfil);
+      border: 1px solid var(--border-arena);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-bronce);
+    }
+
+    .item-thumb {
+      height: 142px;
+      background-color: var(--bg-pergamino-alt);
+      background-image:
+        linear-gradient(135deg, rgba(42, 68, 38, 0.06) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(42, 68, 38, 0.06) 25%, transparent 25%);
+      background-size: 20px 20px;
+      border-bottom: 1px solid var(--border-arena);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .item-placeholder {
+      text-align: center;
+      padding: 10px;
+      border: 1px dashed var(--border-arena-dark);
+      border-radius: 8px;
+      background: rgba(255, 253, 249, 0.78);
+      width: 82%;
+    }
+
+    .item-placeholder .val {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--color-bosque);
+    }
+
+    .item-placeholder .cur {
+      font-size: 11px;
+      color: var(--text-sepia-muted);
+      margin-top: 2px;
+    }
+
+    .thumb-badges {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .item-body {
+      padding: 12px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .item-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-sepia-muted);
+    }
+
+    .item-title {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-sepia);
+      cursor: pointer;
+      line-height: 1.25;
+    }
+    .item-title:hover { color: var(--accent-bronce); }
+
+    .item-curio {
+      font-size: 11.5px;
+      color: var(--text-sepia-muted);
+      font-style: italic;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .item-prices {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-arena);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .item-prices .lbl {
+      display: block;
+      font-size: 10px;
+      color: var(--text-sepia-muted);
+      text-transform: uppercase;
+    }
+
+    .item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-billete { background: #E7F0EA; color: #2A4426; border-color: #B8C9B5; }
+    .badge-moneda { background: #F5ECD9; color: #735624; border-color: #DFCCA2; }
+    .badge-sello { background: #EEF0F6; color: #364B7A; border-color: #C4CDE0; }
+    .badge-dup { background: #F6E6E8; color: #8B2635; border-color: #D9AEB4; }
+    .badge-circ { background: #E7F0EA; color: #2A623D; border-color: #B8C9B5; }
+    .badge-desc { background: #EFECE6; color: #665847; border-color: #DED2BE; }
+    .r-comun { background: #EFECE6; color: #665847; }
+    .r-poco { background: #E7F0EA; color: #2A623D; }
+    .r-escaso { background: #F5ECD9; color: #8C6B32; }
+    .r-raro { background: #F5E1C8; color: #8A4A0B; }
+    .r-muy { background: #F6E6E8; color: #8B2635; }
+
+    .ext-links { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ext-links a {
+      background: var(--bg-pergamino);
+      border: 1px solid var(--border-arena-dark);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--color-bosque);
+    }
+    .ext-links a:hover { border-color: var(--accent-bronce); color: var(--accent-bronce); text-decoration: none; }
+
+    /* =========================================================================
+       TABLA (VISTA LISTADO)
+       ========================================================================= */
+    .table-wrap {
+      background: var(--bg-marfil);
+      border: 1px solid var(--border-arena);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    thead th {
+      background: var(--bg-pergamino-alt);
+      color: var(--text-sepia-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-arena-dark);
+      white-space: nowrap;
+    }
+    tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border-arena); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(248, 244, 236, 0.7); }
+    .num { text-align: right; white-space: nowrap; }
+    .center { text-align: center; }
+
+    /* =========================================================================
+       ESTADÍSTICAS (BARRAS NATIVAS CSS)
+       ========================================================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .stat-box {
+      background: var(--bg-marfil);
+      border: 1px solid var(--border-arena);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-arena);
+    }
+    .bar-row { margin-bottom: 10px; }
+    .bar-row-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .bar-track {
+      width: 100%;
+      height: 11px;
+      background: var(--bg-pergamino-alt);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border-arena);
+    }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--accent-bronce); transition: width 0.35s ease; }
+    .bar-fill.billete { background: var(--color-bosque); }
+    .bar-fill.moneda { background: #9F7B3D; }
+    .bar-fill.sello { background: #364B7A; }
+    .bar-fill.red { background: var(--color-perdida); }
+    .progress-lg { height: 16px; margin: 10px 0; }
+
+    /* =========================================================================
+       ESCÁNER IA & CONFIGURACIÓN
+       ========================================================================= */
+    .scanner-drop {
+      border: 2px dashed var(--border-arena-dark);
+      border-radius: var(--radius);
+      padding: 28px;
+      text-align: center;
+      background: var(--bg-pergamino);
+      cursor: pointer;
+    }
+    .scanner-drop:hover { border-color: var(--accent-bronce); }
+    .scanner-preview { max-height: 240px; max-width: 100%; border-radius: 8px; margin: 0 auto 12px; display: block; border: 1px solid var(--border-arena); }
+    .match-alert { margin-top: 12px; padding: 12px; border-radius: var(--radius-sm); font-size: 13px; border: 1px solid var(--border-arena); }
+    .match-alert.found { background: var(--accent-bronce-soft); border-color: #dfc38a; }
+    .match-alert.new { background: var(--color-ganancia-bg); border-color: #b8c9b5; color: var(--color-ganancia); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .form-full { grid-column: 1 / -1; }
+
+    .admin-brand-note {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-pergamino);
+      border: 1px solid var(--border-arena);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--text-sepia-muted);
+    }
+
+    .friend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: var(--bg-pergamino);
+      border: 1px solid var(--border-arena-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       MODALES, TOASTS Y BANNER LEGAL
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 36, 27, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .modal {
+      background: var(--bg-marfil);
+      border: 1px solid var(--border-arena-dark);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal.modal-sm { max-width: 440px; }
+    .modal-header {
+      padding: 14px 18px;
+      background: var(--bg-pergamino);
+      border-bottom: 1px solid var(--border-arena);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 12px 18px;
+      background: var(--bg-pergamino);
+      border-top: 1px solid var(--border-arena);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .photo-box {
+      border: 1px dashed var(--border-arena-dark);
+      border-radius: var(--radius-sm);
+      background: var(--bg-pergamino);
+      padding: 10px;
+      text-align: center;
+    }
+    .photo-box img { max-height: 110px; max-width: 100%; border-radius: 6px; margin: 0 auto 6px; display: block; }
+
+    .viewer-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .viewer-frame {
+      background: var(--bg-pergamino);
+      border: 1px solid var(--border-arena);
+      border-radius: var(--radius-sm);
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .viewer-frame img { max-width: 100%; max-height: 360px; object-fit: contain; border-radius: 4px; }
+
+    #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 220; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: var(--text-sepia);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      border-left: 4px solid var(--accent-bronce);
+      max-width: 340px;
+    }
+    .toast.success { border-left-color: #49A078; }
+    .toast.error { border-left-color: #D9534F; }
+
+    #consent-banner {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--bg-marfil);
+      border: 1px solid var(--border-arena-dark);
+      border-left: 5px solid var(--color-bosque);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      z-index: 180;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 16px;
+      border-top: 1px solid var(--border-arena);
+      background: var(--bg-marfil);
+      color: var(--text-sepia-muted);
+      font-size: 12px;
+    }
+    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .brand-greeting { font-size: 1.02rem; }
+      .nav-btn { padding: 7px 10px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABECERA FIJA OFICIAL: Pecunic — The art of collecting -->
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo" aria-label="Logotipo oficial de Pecunic">
+            <img id="header-logo-img" src="1000296668_2.png" alt="Pecunic logo" onerror="handleLogoFallback(this, 'header-logo-svg')" />
+            <svg id="header-logo-svg" class="hidden" viewBox="0 0 64 64" width="100%" height="100%" aria-label="Pecunic">
+              <rect width="64" height="64" rx="8" fill="#2A4426"/>
+              <rect x="5" y="5" width="54" height="54" rx="5" fill="none" stroke="#F8F4EC" stroke-width="2.5" stroke-dasharray="4 3"/>
+              <circle cx="24" cy="27" r="8" fill="#E5B94C" stroke="#2C241B" stroke-width="2"/>
+              <circle cx="40" cy="27" r="8" fill="#E5B94C" stroke="#2C241B" stroke-width="2"/>
+              <rect x="20" y="39" width="24" height="12" rx="2" fill="#E7F0EA" stroke="#2C241B" stroke-width="1.5"/>
+              <text x="32" y="48" text-anchor="middle" fill="#2A4426" font-family="Georgia, serif" font-size="8" font-weight="bold">10</text>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-greeting" id="header-greeting">Hola Coleccionista; bienvenido a <span class="accent">Pecunic</span></div>
+            <div class="brand-slogan">The art of collecting</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-bar" aria-label="Navegación principal">
+        <button class="nav-btn active" data-tab="catalogo" onclick="switchTab('catalogo')">
+          <span data-i18n="tabCatalog">Catálogo</span> <span class="nav-badge" id="badge-catalogo">0</span>
+        </button>
+        <button class="nav-btn" data-tab="estadisticas" onclick="switchTab('estadisticas')">
+          <span data-i18n="tabStats">Estadísticas</span>
+        </button>
+        <button class="nav-btn" data-tab="escaner" onclick="switchTab('escaner')">
+          <span data-i18n="tabScanner">Escáner IA</span>
+        </button>
+        <button class="nav-btn" data-tab="deseos" onclick="switchTab('deseos')">
+          <span data-i18n="tabWishes">Lista de Deseos</span> <span class="nav-badge" id="badge-deseos">0</span>
+        </button>
+        <button class="nav-btn" data-tab="configuracion" onclick="switchTab('configuracion')">
+          <span data-i18n="tabSettings">Configuración</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =======================================================================
+         1. PESTAÑA CATÁLOGO
+         ======================================================================= -->
+    <section id="tab-catalogo">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiPieces">Total piezas</div>
+          <div class="kpi-value"><span id="kpi-unidades">0</span> <span style="font-size:13px;color:var(--text-sepia-muted);font-family:var(--font-sans);font-weight:400;">/ <span id="kpi-registros">0</span></span></div>
+          <div class="kpi-sub">Ejemplares / fichas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiInvestment">Inversión total</div>
+          <div class="kpi-value" id="kpi-inversion">0,00 €</div>
+          <div class="kpi-sub">Costo de compra</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiMarket">Valor de mercado</div>
+          <div class="kpi-value" id="kpi-mercado" style="color:var(--accent-bronce);">0,00 €</div>
+          <div class="kpi-sub">Estimación actual</div>
+        </div>
+        <div class="kpi-card" id="kpi-balance-card">
+          <div class="kpi-label" data-i18n="kpiBalance">Balance</div>
+          <div class="kpi-value" id="kpi-balance">0,00 €</div>
+          <div class="kpi-sub" id="kpi-balance-pct">0,0 %</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="type-pills" id="type-pills">
+          <button class="pill-btn active" data-type="todos" onclick="setTypeFilter('todos')" data-i18n="typeAll">Todos</button>
+          <button class="pill-btn" data-type="billete" onclick="setTypeFilter('billete')" data-i18n="typeNotes">Billetes</button>
+          <button class="pill-btn" data-type="moneda" onclick="setTypeFilter('moneda')" data-i18n="typeCoins">Monedas</button>
+          <button class="pill-btn" data-type="sello" onclick="setTypeFilter('sello')" data-i18n="typeStamps">Sellos</button>
+        </div>
+
+        <div class="toolbar-top">
+          <div class="search-box">
+            <input type="text" id="filter-search" placeholder="Buscar por nombre, país, código KM/Pick, serie o curiosidades..." />
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn btn-success" onclick="openBatchModal()" data-i18n="btnBatch">Actualizar valor de mercado (lote IA)</button>
+            <button class="btn btn-primary" onclick="openEditModal(null)" data-i18n="btnAdd">+ Añadir pieza</button>
+            <button class="btn" onclick="exportCSV()">CSV</button>
+            <button class="btn" onclick="exportJSON()">JSON</button>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <select id="filter-pais"><option value="">Todos los países</option></select>
+          <select id="filter-material">
+            <option value="">Material: Todos</option>
+            <option value="Papel">Papel</option>
+            <option value="Polímero">Polímero</option>
+            <option value="Metal">Metal</option>
+          </select>
+          <select id="filter-rareza">
+            <option value="">Rareza: Todas</option>
+            <option value="Común">Común</option>
+            <option value="Poco común">Poco común</option>
+            <option value="Escaso">Escaso</option>
+            <option value="Raro">Raro</option>
+            <option value="Muy raro">Muy raro</option>
+          </select>
+          <select id="filter-circulacion">
+            <option value="">Circulación: Todas</option>
+            <option value="true">En circulación (Sí)</option>
+            <option value="false">Desmonetizado (No)</option>
+          </select>
+          <select id="sort-by">
+            <option value="pais-asc">Ordenar: País (A–Z)</option>
+            <option value="anio-asc">Ordenar: Año (antiguo)</option>
+            <option value="anio-desc">Ordenar: Año (reciente)</option>
+            <option value="valor-desc">Ordenar: Valor nominal (↓)</option>
+            <option value="mercado-desc">Ordenar: Valor mercado (↓)</option>
+            <option value="costo-desc">Ordenar: Costo (↓)</option>
+            <option value="rareza-desc">Ordenar: Rareza (↓)</option>
+          </select>
+          <label class="checkbox-label"><input type="checkbox" id="filter-duplicados" /> Duplicados (&gt;1)</label>
+          <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;">
+            <button class="btn btn-sm" onclick="clearFilters()">Limpiar</button>
+            <div class="view-toggle">
+              <button class="view-btn active" id="btn-view-grid" onclick="setView('grid')" data-i18n="viewGrid">Galería</button>
+              <button class="view-btn" id="btn-view-list" onclick="setView('list')" data-i18n="viewList">Listado</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="catalog-count" style="font-size:12px;color:var(--text-sepia-muted);margin-bottom:10px;"></div>
+
+      <div id="view-grid" class="cards-grid"></div>
+
+      <div id="view-list" class="table-wrap hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Pieza</th>
+              <th>Tipo</th>
+              <th>País</th>
+              <th>Año</th>
+              <th>Material / Estado</th>
+              <th>Rareza</th>
+              <th class="center">Cant.</th>
+              <th class="num">Costo</th>
+              <th class="num">Mercado</th>
+              <th class="num">Balance</th>
+              <th class="center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="list-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         2. PESTAÑA ESTADÍSTICAS
+         ======================================================================= -->
+    <section id="tab-estadisticas" class="hidden">
+      <div class="panel">
+        <div class="toolbar-top" style="margin-bottom:8px;">
+          <h2 class="serif" style="font-size:1.25rem;" data-i18n="tabStats">Estadísticas de la Colección</h2>
+          <div class="type-pills" style="margin-bottom:0;" id="stats-pills">
+            <button class="pill-btn active" data-st="todos" onclick="setStatsFilter('todos')">Global</button>
+            <button class="pill-btn" data-st="billete" onclick="setStatsFilter('billete')">Solo Billetes</button>
+            <button class="pill-btn" data-st="moneda" onclick="setStatsFilter('moneda')">Solo Monedas</button>
+            <button class="pill-btn" data-st="sello" onclick="setStatsFilter('sello')">Solo Sellos</button>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--text-sepia-muted);">
+          Países representados: <strong id="st-paises">0</strong> / 195 (<strong id="st-paises-pct">0%</strong>)
+        </p>
+        <div class="bar-track progress-lg">
+          <div class="bar-fill billete" id="st-cobertura-bar" style="width:0%"></div>
+        </div>
+        <div class="kpi-grid" style="margin-top:12px;margin-bottom:0;">
+          <div class="kpi-card"><div class="kpi-label">Piezas únicas</div><div class="kpi-value" id="st-unicas">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Unidades totales</div><div class="kpi-value" id="st-unidades">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Valor total</div><div class="kpi-value" id="st-valor" style="color:var(--accent-bronce);">0,00 €</div></div>
+          <div class="kpi-card"><div class="kpi-label">Inversión total</div><div class="kpi-value" id="st-inversion">0,00 €</div></div>
+          <div class="kpi-card" id="st-bal-card"><div class="kpi-label">Balance</div><div class="kpi-value" id="st-balance">0,00 €</div></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><h3>Comparativa por Tipo de Colección</h3><div id="chart-tipos"></div></div>
+        <div class="stat-box"><h3>Cobertura por Continentes</h3><div id="chart-continentes"></div></div>
+        <div class="stat-box"><h3>Rareza</h3><div id="chart-rareza"></div></div>
+        <div class="stat-box"><h3>Estado de Conservación</h3><div id="chart-calidad"></div></div>
+        <div class="stat-box"><h3>Material</h3><div id="chart-material"></div></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         3. PESTAÑA ESCÁNER IA
+         ======================================================================= -->
+    <section id="tab-escaner" class="hidden">
+      <div class="panel" style="max-width:780px;margin:0 auto;">
+        <h2 class="serif" style="font-size:1.3rem;margin-bottom:6px;">Escáner IA</h2>
+        <p style="font-size:13px;color:var(--text-sepia-muted);margin-bottom:14px;">Sube o haz una foto de un billete, moneda o sello para comprobar si ya lo tienes en Pecunic y abrir búsquedas en las 6 tiendas de referencia españolas.</p>
+
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div>
+            <label class="filter-label">Tipo de pieza</label>
+            <select id="scan-tipo">
+              <option value="billete">Billete</option>
+              <option value="moneda">Moneda</option>
+              <option value="sello">Sello</option>
+            </select>
+          </div>
+          <div>
+            <label class="filter-label">País / Valor (para cruce rápido)</label>
+            <input type="text" id="scan-query" placeholder="Ej: España 100 Pesetas o 1925" />
+          </div>
+        </div>
+
+        <div class="scanner-drop" onclick="document.getElementById('scan-file').click()">
+          <img id="scan-preview" class="scanner-preview hidden" alt="Vista previa" />
+          <div id="scan-drop-text">
+            <p style="font-weight:700;margin-bottom:4px;">Pulsa para subir o tomar una foto</p>
+            <p style="font-size:12px;color:var(--text-sepia-muted);">JPG, PNG o WebP</p>
+          </div>
+          <input type="file" id="scan-file" accept="image/*" capture="environment" class="hidden" onchange="handleScanImage(event)" />
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+          <button class="btn btn-primary" onclick="checkScannerMatch()">Comprobar en mi colección</button>
+          <button class="btn" onclick="resetScanner()">Limpiar</button>
+        </div>
+
+        <div id="scan-result" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-arena);">
+          <div id="scan-match-box" class="match-alert"></div>
+          <div style="margin-top:12px;">
+            <div class="filter-label">Buscar en tiendas españolas de referencia</div>
+            <div class="ext-links" id="scan-ext-links" style="margin-top:6px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         4. PESTAÑA LISTA DE DESEOS
+         ======================================================================= -->
+    <section id="tab-deseos" class="hidden">
+      <div class="panel">
+        <h2 class="serif" style="font-size:1.25rem;margin-bottom:10px;" data-i18n="tabWishes">Lista de Deseos</h2>
+        <form class="form-grid" onsubmit="addWish(event)">
+          <div>
+            <label class="filter-label">Tipo</label>
+            <select id="wish-tipo">
+              <option value="billete">Billete</option>
+              <option value="moneda">Moneda</option>
+              <option value="sello">Sello</option>
+            </select>
+          </div>
+          <div><label class="filter-label">País *</label><input type="text" id="wish-pais" required placeholder="Ej: España" /></div>
+          <div><label class="filter-label">Nombre / Valor *</label><input type="text" id="wish-valor" required placeholder="Ej: 1000 Pesetas" /></div>
+          <div><label class="filter-label">Año</label><input type="text" id="wish-anio" placeholder="Ej: 1928" /></div>
+          <div><label class="filter-label" id="wish-price-label">Precio objetivo (€)</label><input type="number" step="0.01" min="0" id="wish-precio" value="0" /></div>
+          <div><label class="filter-label">Notas</label><input type="text" id="wish-notas" placeholder="Serie, estado..." /></div>
+          <div class="form-full" style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">+ Añadir a Lista de Deseos</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>País</th>
+              <th>Pieza / Valor</th>
+              <th>Año</th>
+              <th class="num">Precio obj.</th>
+              <th>Notas</th>
+              <th class="center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="wish-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         5. PESTAÑA CONFIGURACIÓN / PERFIL Y LEGAL
+         ======================================================================= -->
+    <section id="tab-configuracion" class="hidden">
+      <div class="panel">
+        <h2 class="serif" style="font-size:1.2rem;margin-bottom:10px;">Identidad de Marca</h2>
+        <div class="admin-brand-note">
+          <div class="brand-logo" style="width:42px;height:42px;">
+            <img src="1000296668_2.png" alt="Pecunic logo" onerror="handleLogoFallback(this, 'cfg-logo-svg')" />
+            <svg id="cfg-logo-svg" class="hidden" viewBox="0 0 64 64" width="100%" height="100%">
+              <rect width="64" height="64" rx="8" fill="#2A4426"/>
+              <rect x="5" y="5" width="54" height="54" rx="5" fill="none" stroke="#F8F4EC" stroke-width="2.5" stroke-dasharray="4 3"/>
+              <circle cx="24" cy="27" r="8" fill="#E5B94C" stroke="#2C241B" stroke-width="2"/>
+              <circle cx="40" cy="27" r="8" fill="#E5B94C" stroke="#2C241B" stroke-width="2"/>
+              <rect x="20" y="39" width="24" height="12" rx="2" fill="#E7F0EA" stroke="#2C241B" stroke-width="1.5"/>
+              <text x="32" y="48" text-anchor="middle" fill="#2A4426" font-family="Georgia, serif" font-size="8" font-weight="bold">10</text>
+            </svg>
+          </div>
+          <div>
+            <strong style="color:var(--text-sepia);">Pecunic — <em>The art of collecting</em></strong>
+            <div style="margin-top:2px;">Marca, logotipo y eslogan oficiales de Pecunic (solo modificables por el administrador)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="serif" style="font-size:1.2rem;margin-bottom:10px;">Idioma y Moneda de Referencia</h2>
+        <div class="form-grid">
+          <div>
+            <label class="filter-label">Idioma (12 idiomas)</label>
+            <select id="cfg-lang" onchange="changeLang(this.value)"></select>
+          </div>
+          <div>
+            <label class="filter-label">Moneda de referencia (12 divisas)</label>
+            <select id="cfg-currency" onchange="changeCurrency(this.value)"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="serif" style="font-size:1.2rem;margin-bottom:10px;">Perfil de Usuario y Amigos</h2>
+        <div class="form-grid">
+          <div><label class="filter-label">Nickname (saludo cabecera)</label><input type="text" id="cfg-nick" oninput="updateProfile()" /></div>
+          <div><label class="filter-label">Correo electrónico</label><input type="email" id="cfg-email" oninput="updateProfile()" placeholder="tu@correo.com" /></div>
+          <div><label class="filter-label">Edad</label><input type="number" min="13" max="120" id="cfg-edad" oninput="updateProfile()" /></div>
+          <div>
+            <label class="filter-label">Sexo</label>
+            <select id="cfg-sexo" onchange="updateProfile()">
+              <option value="">Prefiero no decirlo</option>
+              <option value="Mujer">Mujer</option>
+              <option value="Hombre">Hombre</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div><label class="filter-label">Localidad</label><input type="text" id="cfg-localidad" oninput="updateProfile()" /></div>
+          <div><label class="filter-label">País</label><input type="text" id="cfg-pais" oninput="updateProfile()" /></div>
+          <div>
+            <label class="filter-label">Visibilidad del perfil</label>
+            <select id="cfg-privacidad" onchange="updateProfile()">
+              <option value="privado">Privado</option>
+              <option value="publico">Público</option>
+            </select>
+          </div>
+          <div>
+            <label class="filter-label">Confirmación de edad legal</label>
+            <label class="checkbox-label" style="margin-top:8px;"><input type="checkbox" id="cfg-age-ok" onchange="updateProfile()" /> Confirmo tener +16 años</label>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-arena);">
+          <label class="filter-label">Red de amigos (por nickname)</label>
+          <div style="display:flex;gap:8px;max-width:420px;margin:6px 0 10px;">
+            <input type="text" id="friend-input" placeholder="@nickname" />
+            <button type="button" class="btn btn-primary" onclick="addFriend()">Añadir</button>
+          </div>
+          <div id="friends-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="serif" style="font-size:1.2rem;margin-bottom:8px;">Cumplimiento Legal (UE / España / EE. UU.)</h2>
+        <p style="font-size:12.5px;color:var(--text-sepia-muted);margin-bottom:12px;">
+          Todos los datos se almacenan localmente en tu navegador (<code>localStorage</code>) sin enviarse a servidores externos sin tu consentimiento. Cumple con los principios base de <strong>RGPD (UE)</strong>, <strong>LOPDGDD (España)</strong> y <strong>CCPA/CPRA (EE. UU.)</strong>.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-sm" onclick="openLegalModal('rgpd')">Privacidad (RGPD / LOPDGDD)</button>
+          <button class="btn btn-sm" onclick="openLegalModal('ccpa')">Aviso EE. UU. (CCPA / CPRA)</button>
+          <button class="btn btn-sm" onclick="openLegalModal('terminos')">Términos y Condiciones</button>
+          <button class="btn btn-sm btn-primary" onclick="exportJSON()">Portabilidad: Exportar mis datos</button>
+          <button class="btn btn-sm btn-danger" onclick="confirmWipeAllData()">Borrar cuenta y todos los datos</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong class="serif" style="color:var(--color-bosque);">Pecunic</strong> ·
+    <em style="color:var(--accent-bronce);">The art of collecting</em> ·
+    61 billetes reales precargados · Referencias: Todocoleccion, Foronum, Numismática La Lonja, Numismática Llamas, Ibercoin y VCoins.
+    <div class="footer-links">
+      <a href="#" onclick="openLegalModal('rgpd');return false;">Privacidad (RGPD/LOPDGDD)</a>
+      <a href="#" onclick="openLegalModal('ccpa');return false;">CCPA/CPRA</a>
+      <a href="#" onclick="openLegalModal('terminos');return false;">Términos</a>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       MODAL: AÑADIR / EDITAR PIEZA
+       ========================================================================= -->
+  <div id="edit-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="edit-modal-title" class="serif">Editar pieza</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-success btn-sm" onclick="aiCompleteCurrentItem()">Completar con IA</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="aiValuateCurrentItem()">Actualizar valor de mercado (IA)</button>
+          <button type="button" class="btn btn-sm" onclick="closeEditModal()">Cerrar</button>
+        </div>
+      </div>
+      <form id="edit-form" class="modal-body" onsubmit="saveItemForm(event)">
+        <input type="hidden" id="form-id" />
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="photo-box">
+            <img id="prev-anverso" class="hidden" alt="Anverso" />
+            <div class="filter-label">Foto Anverso</div>
+            <input type="file" accept="image/*" id="file-anverso" class="hidden" onchange="handleFormImg(event,'anverso')" />
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('file-anverso').click()">Subir</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="clearFormImg('anverso')">Quitar</button>
+          </div>
+          <div class="photo-box">
+            <img id="prev-reverso" class="hidden" alt="Reverso" />
+            <div class="filter-label">Foto Reverso</div>
+            <input type="file" accept="image/*" id="file-reverso" class="hidden" onchange="handleFormImg(event,'reverso')" />
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('file-reverso').click()">Subir</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="clearFormImg('reverso')">Quitar</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label class="filter-label">Tipo *</label>
+            <select id="form-tipo" onchange="toggleTypeFields()">
+              <option value="billete">Billete</option>
+              <option value="moneda">Moneda</option>
+              <option value="sello">Sello</option>
+            </select>
+          </div>
+          <div class="form-full"><label class="filter-label">Nombre *</label><input type="text" id="form-nombre" required /></div>
+          <div><label class="filter-label">País *</label><input type="text" id="form-pais" required /></div>
+          <div><label class="filter-label">Año</label><input type="text" id="form-anio" /></div>
+          <div><label class="filter-label">Valor nominal *</label><input type="text" id="form-valor" required /></div>
+          <div><label class="filter-label">Divisa</label><input type="text" id="form-divisa" /></div>
+          <div><label class="filter-label">Serie</label><input type="text" id="form-serie" /></div>
+          <div><label class="filter-label">Código KM / Pick</label><input type="text" id="form-km" /></div>
+          <div><label class="filter-label">Material</label><input type="text" id="form-material" placeholder="Papel / Polímero / Metal" /></div>
+          <div>
+            <label class="filter-label">Calidad / Estado</label>
+            <select id="form-calidad">
+              <option value="SC/UNC">SC / UNC (Sin circular)</option>
+              <option value="EBC/XF">EBC / XF (Excelente)</option>
+              <option value="MBC/VF">MBC / VF (Muy bien)</option>
+              <option value="BC/F">BC / F (Bien conservado)</option>
+              <option value="RC/G">RC / G (Regular)</option>
+            </select>
+          </div>
+          <div>
+            <label class="filter-label">Rareza</label>
+            <select id="form-rareza">
+              <option value="Común">Común</option>
+              <option value="Poco común">Poco común</option>
+              <option value="Escaso">Escaso</option>
+              <option value="Raro">Raro</option>
+              <option value="Muy raro">Muy raro</option>
+            </select>
+          </div>
+          <div><label class="filter-label">Cantidad</label><input type="number" min="1" id="form-cantidad" value="1" /></div>
+          <div><label class="filter-label">Costo (€ base)</label><input type="number" step="0.01" min="0" id="form-costo" value="0" /></div>
+          <div><label class="filter-label">Valor mercado (€ base)</label><input type="number" step="0.01" min="0" id="form-mercado" value="0" /></div>
+          <div><label class="filter-label">Ref. mín. ES (€ base)</label><input type="number" step="0.01" min="0" id="form-refes" value="0" /></div>
+          <div id="extra-moneda" class="hidden"><label class="filter-label">Peso / Diámetro</label><input type="text" id="form-extra-moneda" placeholder="Ej: 8,5 g / 25,7 mm" /></div>
+          <div id="extra-sello" class="hidden"><label class="filter-label">Dentado / Matasellos</label><input type="text" id="form-extra-sello" placeholder="Ej: 13.5 / Nuevo" /></div>
+          <div class="form-full"><label class="checkbox-label"><input type="checkbox" id="form-circulacion" /> En circulación</label></div>
+          <div class="form-full">
+            <label class="filter-label">Buscar en tiendas españolas</label>
+            <div class="ext-links" id="edit-ext-links" style="margin-top:4px;"></div>
+          </div>
+          <div class="form-full"><label class="filter-label">Curiosidades</label><textarea id="form-curiosidades" rows="3"></textarea></div>
+          <div class="form-full"><label class="filter-label">Notas</label><textarea id="form-notas" rows="2"></textarea></div>
+        </div>
+      </form>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn btn-danger hidden" id="btn-delete-item" onclick="confirmDeleteCurrent()">Eliminar</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" class="btn" onclick="closeEditModal()">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('edit-form').requestSubmit()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VISOR DE IMAGEN -->
+  <div id="viewer-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="viewer-title" class="serif">Pieza</h2>
+          <p id="viewer-sub" style="font-size:12px;color:var(--text-sepia-muted);"></p>
+        </div>
+        <button class="btn btn-sm" onclick="closeViewerModal()">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div class="viewer-photos">
+          <div><div class="filter-label" style="text-align:center;">Anverso</div><div class="viewer-frame" id="viewer-anv"></div></div>
+          <div><div class="filter-label" style="text-align:center;">Reverso</div><div class="viewer-frame" id="viewer-rev"></div></div>
+        </div>
+        <p id="viewer-curio" style="margin-top:12px;font-size:13px;font-style:italic;color:var(--text-sepia-muted);"></p>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <div class="ext-links" id="viewer-links"></div>
+        <button class="btn btn-primary" id="viewer-edit-btn">Editar ficha</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ACTUALIZAR VALOR DE MERCADO (LOTE IA) -->
+  <div id="batch-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="serif">Actualizar valor de mercado (lote IA)</h2>
+        <button class="btn btn-sm" onclick="closeBatchModal()">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div id="batch-step-progress">
+          <p id="batch-label" class="serif" style="font-size:1.1rem;text-align:center;">Analizando colección...</p>
+          <p id="batch-sub" style="font-size:12px;color:var(--text-sepia-muted);text-align:center;margin:6px 0 12px;">0 / 0</p>
+          <div class="bar-track progress-lg" style="max-width:420px;margin:0 auto;">
+            <div class="bar-fill billete" id="batch-bar" style="width:0%"></div>
+          </div>
+        </div>
+        <div id="batch-step-review" class="hidden">
+          <p style="font-size:12.5px;color:var(--text-sepia-muted);margin-bottom:10px;">Revisa o ajusta los valores estimados (€ base) antes de aplicarlos a tu catálogo:</p>
+          <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+            <table>
+              <thead><tr><th>Pieza</th><th>Rareza</th><th class="num">Mercado (€)</th><th class="num">Ref. ES (€)</th></tr></thead>
+              <tbody id="batch-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer hidden" id="batch-footer-review">
+        <button class="btn" onclick="closeBatchModal()">Descartar</button>
+        <button class="btn btn-success" onclick="applyBatchResults()">Aplicar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LEGAL -->
+  <div id="legal-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="legal-title" class="serif">Información Legal</h2>
+        <button class="btn btn-sm" onclick="closeLegalModal()">Cerrar</button>
+      </div>
+      <div class="modal-body" id="legal-body" style="font-size:13px;line-height:1.6;"></div>
+      <div class="modal-footer"><button class="btn btn-primary" onclick="closeLegalModal()">Entendido</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMACIÓN -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h2 id="confirm-title" class="serif">Confirmar</h2></div>
+      <div class="modal-body"><p id="confirm-msg" style="font-size:13.5px;"></p></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeConfirmModal()">Cancelar</button>
+        <button class="btn btn-danger" id="confirm-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANNER CONSENTIMIENTO ALMACENAMIENTO LOCAL -->
+  <div id="consent-banner" class="hidden">
+    <span><strong>Pecunic</strong> utiliza almacenamiento local (<code>localStorage</code>) para guardar tu colección y preferencias en este dispositivo.</span>
+    <button class="btn btn-success btn-sm" onclick="acceptConsent()">Aceptar</button>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script>
+    /* =========================================================================
+       CONFIGURACIÓN GLOBAL: 12 IDIOMAS Y 12 MONEDAS (CONSTANTES DE MARCA FIJAS)
+       ========================================================================= */
+    const STORAGE_KEY = 'pecunic_app_state_v2';
+    const BRAND_NAME = 'Pecunic';
+    const BRAND_SLOGAN = 'The art of collecting';
+
+    const CURRENCIES = {
+      EUR: { symbol: '€', rate: 1, label: 'EUR (€)' },
+      USD: { symbol: '$', rate: 1.08, label: 'USD ($)' },
+      GBP: { symbol: '£', rate: 0.85, label: 'GBP (£)' },
+      JPY: { symbol: '¥', rate: 165, label: 'JPY (¥)' },
+      CNY: { symbol: '¥', rate: 7.82, label: 'CNY (¥)' },
+      INR: { symbol: '₹', rate: 90.5, label: 'INR (₹)' },
+      CHF: { symbol: 'CHF', rate: 0.96, label: 'CHF' },
+      AUD: { symbol: 'A$', rate: 1.65, label: 'AUD (A$)' },
+      CAD: { symbol: 'C$', rate: 1.48, label: 'CAD (C$)' },
+      MXN: { symbol: 'MX$', rate: 20.5, label: 'MXN' },
+      BRL: { symbol: 'R$', rate: 6.1, label: 'BRL (R$)' },
+      KRW: { symbol: '₩', rate: 1490, label: 'KRW (₩)' }
+    };
+
+    const I18N = {
+      es: { name: 'Español', hello: 'Hola', welcome: 'bienvenido a', tabCatalog: 'Catálogo', tabStats: 'Estadísticas', tabScanner: 'Escáner IA', tabWishes: 'Lista de Deseos', tabSettings: 'Configuración', kpiPieces: 'Total piezas', kpiInvestment: 'Inversión total', kpiMarket: 'Valor de mercado', kpiBalance: 'Balance', typeAll: 'Todos', typeNotes: 'Billetes', typeCoins: 'Monedas', typeStamps: 'Sellos', btnBatch: 'Actualizar valor de mercado (lote IA)', btnAdd: '+ Añadir pieza', viewGrid: 'Galería', viewList: 'Listado' },
+      en: { name: 'English', hello: 'Hello', welcome: 'welcome to', tabCatalog: 'Catalog', tabStats: 'Statistics', tabScanner: 'AI Scanner', tabWishes: 'Wishlist', tabSettings: 'Settings', kpiPieces: 'Total pieces', kpiInvestment: 'Total invested', kpiMarket: 'Market value', kpiBalance: 'Balance', typeAll: 'All', typeNotes: 'Banknotes', typeCoins: 'Coins', typeStamps: 'Stamps', btnBatch: 'Update market value (AI batch)', btnAdd: '+ Add piece', viewGrid: 'Gallery', viewList: 'List' },
+      fr: { name: 'Français', hello: 'Bonjour', welcome: 'bienvenue sur', tabCatalog: 'Catalogue', tabStats: 'Statistiques', tabScanner: 'Scanner IA', tabWishes: 'Liste de souhaits', tabSettings: 'Paramètres', kpiPieces: 'Total pièces', kpiInvestment: 'Investissement', kpiMarket: 'Valeur marché', kpiBalance: 'Solde', typeAll: 'Tous', typeNotes: 'Billets', typeCoins: 'Pièces', typeStamps: 'Timbres', btnBatch: 'Mettre à jour valeur (IA)', btnAdd: '+ Ajouter', viewGrid: 'Galerie', viewList: 'Liste' },
+      de: { name: 'Deutsch', hello: 'Hallo', welcome: 'willkommen bei', tabCatalog: 'Katalog', tabStats: 'Statistik', tabScanner: 'KI-Scanner', tabWishes: 'Wunschliste', tabSettings: 'Einstellungen', kpiPieces: 'Gesamt', kpiInvestment: 'Investition', kpiMarket: 'Marktwert', kpiBalance: 'Bilanz', typeAll: 'Alle', typeNotes: 'Banknoten', typeCoins: 'Münzen', typeStamps: 'Briefmarken', btnBatch: 'Marktwert aktualisieren (KI)', btnAdd: '+ Hinzufügen', viewGrid: 'Galerie', viewList: 'Liste' },
+      it: { name: 'Italiano', hello: 'Ciao', welcome: 'benvenuto su', tabCatalog: 'Catalogo', tabStats: 'Statistiche', tabScanner: 'Scanner IA', tabWishes: 'Desideri', tabSettings: 'Impostazioni', kpiPieces: 'Totale pezzi', kpiInvestment: 'Investimento', kpiMarket: 'Valore mercato', kpiBalance: 'Bilancio', typeAll: 'Tutti', typeNotes: 'Banconote', typeCoins: 'Monete', typeStamps: 'Francobolli', btnBatch: 'Aggiorna valore (IA)', btnAdd: '+ Aggiungi', viewGrid: 'Galleria', viewList: 'Elenco' },
+      pt: { name: 'Português', hello: 'Olá', welcome: 'bem-vindo ao', tabCatalog: 'Catálogo', tabStats: 'Estatísticas', tabScanner: 'Scanner IA', tabWishes: 'Desejos', tabSettings: 'Configurações', kpiPieces: 'Total peças', kpiInvestment: 'Investimento', kpiMarket: 'Valor mercado', kpiBalance: 'Balanço', typeAll: 'Todos', typeNotes: 'Cédulas', typeCoins: 'Moedas', typeStamps: 'Selos', btnBatch: 'Atualizar valor (IA)', btnAdd: '+ Adicionar', viewGrid: 'Galeria', viewList: 'Lista' },
+      zh: { name: '中文', hello: '你好', welcome: '欢迎来到', tabCatalog: '目录', tabStats: '统计', tabScanner: 'AI扫描', tabWishes: '心愿单', tabSettings: '设置', kpiPieces: '藏品总数', kpiInvestment: '总投入', kpiMarket: '市场估值', kpiBalance: '盈亏', typeAll: '全部', typeNotes: '纸币', typeCoins: '硬币', typeStamps: '邮票', btnBatch: '批量更新估值', btnAdd: '+ 添加藏品', viewGrid: '图库', viewList: '列表' },
+      ja: { name: '日本語', hello: 'こんにちは', welcome: 'ようこそ', tabCatalog: 'カタログ', tabStats: '統計', tabScanner: 'AIスキャン', tabWishes: '欲しい物', tabSettings: '設定', kpiPieces: '合計点数', kpiInvestment: '投資総額', kpiMarket: '市場価値', kpiBalance: '収支', typeAll: 'すべて', typeNotes: '紙幣', typeCoins: '硬貨', typeStamps: '切手', btnBatch: '一括査定更新', btnAdd: '+ 追加', viewGrid: 'ギャラリー', viewList: 'リスト' },
+      hi: { name: 'हिन्दी', hello: 'नमस्ते', welcome: 'आपका स्वागत है', tabCatalog: 'कैटलॉग', tabStats: 'आँकड़े', tabScanner: 'AI स्कैनर', tabWishes: 'इच्छा सूची', tabSettings: 'सेटिंग्स', kpiPieces: 'कुल वस्तुएं', kpiInvestment: 'कुल निवेश', kpiMarket: 'बाज़ार मूल्य', kpiBalance: 'संतुलन', typeAll: 'सभी', typeNotes: 'नोट', typeCoins: 'सिक्के', typeStamps: 'डाक टिकट', btnBatch: 'बाज़ार मूल्य अपडेट', btnAdd: '+ जोड़ें', viewGrid: 'गैलरी', viewList: 'सूची' },
+      ar: { name: 'العربية', hello: 'مرحباً', welcome: 'أهلاً بك في', tabCatalog: 'الكتالوج', tabStats: 'الإحصائيات', tabScanner: 'ماسح الذكاء', tabWishes: 'قائمة الأمنيات', tabSettings: 'الإعدادات', kpiPieces: 'إجمالي القطع', kpiInvestment: 'الاستثمار', kpiMarket: 'القيمة السوقية', kpiBalance: 'الرصيد', typeAll: 'الكل', typeNotes: 'أوراق نقدية', typeCoins: 'عملات', typeStamps: 'طوابع', btnBatch: 'تحديث القيمة', btnAdd: '+ إضافة', viewGrid: 'معرض', viewList: 'قائمة' },
+      ru: { name: 'Русский', hello: 'Привет', welcome: 'добро пожаловать в', tabCatalog: 'Каталог', tabStats: 'Статистика', tabScanner: 'ИИ-сканер', tabWishes: 'Желаемое', tabSettings: 'Настройки', kpiPieces: 'Всего', kpiInvestment: 'Инвестиции', kpiMarket: 'Рыночная цена', kpiBalance: 'Баланс', typeAll: 'Все', typeNotes: 'Банкноты', typeCoins: 'Монеты', typeStamps: 'Марки', btnBatch: 'Обновить оценку', btnAdd: '+ Добавить', viewGrid: 'Галерея', viewList: 'Список' },
+      ko: { name: '한국어', hello: '안녕하세요', welcome: '환영합니다', tabCatalog: '카탈로그', tabStats: '통계', tabScanner: 'AI 스캐너', tabWishes: '위시리스트', tabSettings: '설정', kpiPieces: '총 수량', kpiInvestment: '총 투자', kpiMarket: '시장 가치', kpiBalance: '손익', typeAll: '전체', typeNotes: '지폐', typeCoins: '동전', typeStamps: '우표', btnBatch: '시장가 일괄 업데이트', btnAdd: '+ 추가', viewGrid: '갤러리', viewList: '목록' }
+    };
+
+    const CONTINENT_MAP = {
+      'Australia': 'Oceanía', 'Islas Cook': 'Oceanía', 'Islas Salomón': 'Oceanía',
+      'Nueva Zelanda': 'Oceanía', 'Papúa Nueva Guinea': 'Oceanía', 'Samoa': 'Oceanía',
+      'Samoa Occidental': 'Oceanía', 'Tonga': 'Oceanía', 'Vanuatu': 'Oceanía',
+      'España': 'Europa', 'Bielorrusia': 'Europa', 'Ucrania': 'Europa',
+      'Unión Europea': 'Europa', 'Rusia, Imperio': 'Europa',
+      'Camboya': 'Asia', 'China, República Popular': 'Asia', 'Indonesia': 'Asia', 'Irak': 'Asia',
+      'Laos': 'Asia', 'Siria': 'Asia', 'Sri Lanka': 'Asia', 'Tayikistán': 'Asia', 'Yemen, República Árabe': 'Asia',
+      'Congo, República Democrática': 'África', 'Eritrea': 'África', 'Madagascar': 'África',
+      'Malawi': 'África', 'Santo Tomé y Príncipe': 'África',
+      'Bahamas': 'América'
+    };
+
+    const RARITY_ORDER = { 'Común': 1, 'Poco común': 2, 'Escaso': 3, 'Raro': 4, 'Muy raro': 5 };
+
+    /* =========================================================================
+       61 BILLETES REALES PRECARGADOS — TODOS CON CURIOSIDAD DISTINTIVA
+       ========================================================================= */
+    const INITIAL_ITEMS = [
+      { id: 1, tipo: 'billete', nombre: 'Australia - 10 Dólar Australiano', pais: 'Australia', anio: '1988', valorNominal: '10', divisa: 'Dólar Australiano', kmCode: 'P-49b', material: 'Polímero', calidad: 'SC/UNC', rareza: 'Escaso', cantidad: 1, costo: 14, valorMercado: 24, precioMinRefES: 18, enCirculacion: false, curiosidades: 'Uno de los primeros billetes de polímero del mundo, emitido para conmemorar el Bicentenario de Australia; incluye ventana transparente y el retrato del capitán James Cook.' },
+      { id: 2, tipo: 'billete', nombre: 'Bahamas - 1/2 Dólar Bahameño', pais: 'Bahamas', anio: '2019', valorNominal: '0.5', divisa: 'Dólar Bahameño', kmCode: 'P-76Аar', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 2.5, valorMercado: 4, precioMinRefES: 3, enCirculacion: true, curiosidades: 'Pertenece a la serie CRISP Evolution con medidas de seguridad avanzadas y combina el retrato de la reina Isabel II con el célebre mercado de paja de Nasáu.' },
+      { id: 3, tipo: 'billete', nombre: 'Bielorrusia - 50 Kapeyka Bielorruso', pais: 'Bielorrusia', anio: '1992', valorNominal: '0.5', divisa: 'Kapeyka Bielorruso', kmCode: 'P-1a.2.1', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.5, valorMercado: 1.2, precioMinRefES: 0.8, enCirculacion: false, curiosidades: 'Forma parte de la famosa serie "Zaychyk" (animalitos) emitida tras la disolución de la URSS; este muestra una ardilla en el anverso y salió de circulación en 2001.' },
+      { id: 4, tipo: 'billete', nombre: 'Camboya - 100 Riel Camboyano', pais: 'Camboya', anio: '2014', valorNominal: '100', divisa: 'Riel Camboyano', kmCode: 'P-65 a', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.3, valorMercado: 0.7, precioMinRefES: 0.5, enCirculacion: true, curiosidades: 'Presenta al rey Norodom Sihamoni en su etapa monástica y la Pagoda de Plata en Phnom Penh; es un billete de uso muy cotidiano en todo el país.' },
+      { id: 5, tipo: 'billete', nombre: 'Camboya - 200 Riel Camboyano', pais: 'Camboya', anio: '2022', valorNominal: '200', divisa: 'Riel Camboyano', kmCode: 'P-65Aa', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 2, costo: 0.4, valorMercado: 0.8, precioMinRefES: 0.5, enCirculacion: true, curiosidades: 'Emisión de la serie estándar 2014-2022 que luce el retrato del joven monarca camboyano acompañado de ornamentación y motivos tradicionales jemeres.' },
+      { id: 6, tipo: 'billete', nombre: 'China, República Popular - 1 Jiǎo Renminbi Chino', pais: 'China, República Popular', anio: '1980', valorNominal: '0.1', divisa: 'Renminbi Chino', kmCode: 'P-881a.1', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 2, costo: 0.3, valorMercado: 0.8, precioMinRefES: 0.5, enCirculacion: true, curiosidades: 'De la cuarta serie del Renminbi: retrata a las minorías étnicas Gaoshan y Manchú y ha sido retirado gradualmente del día a día en favor de la moneda.' },
+      { id: 7, tipo: 'billete', nombre: 'China, República Popular - 5 Jiǎo Renminbi Chino', pais: 'China, República Popular', anio: '1980', valorNominal: '0.5', divisa: 'Renminbi Chino', kmCode: 'P-883a', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 2, costo: 0.5, valorMercado: 1.1, precioMinRefES: 0.7, enCirculacion: true, curiosidades: 'Perteneciente a la cuarta serie del Renminbi con retratos de las etnias Miao y Zhuang; es uno de los billetes fraccionarios chinos más longevos.' },
+      { id: 8, tipo: 'billete', nombre: 'Congo, República Democrática - 50 Franco Congoleño', pais: 'Congo, República Democrática', anio: '2022', valorNominal: '50', divisa: 'Franco Congoleño', kmCode: 'P-97B', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.5, valorMercado: 1.0, precioMinRefES: 0.7, enCirculacion: true, curiosidades: 'Destaca por mostrar la icónica máscara ceremonial "Mwana Pwo" del pueblo Chokwe en el anverso y una escena de pesca tradicional en el río Congo.' },
+      { id: 9, tipo: 'billete', nombre: 'Eritrea - 1 Nakfa Eritreo', pais: 'Eritrea', anio: '1997', valorNominal: '1', divisa: 'Nakfa Eritreo', kmCode: 'P-1a', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 1.2, valorMercado: 2.2, precioMinRefES: 1.5, enCirculacion: false, curiosidades: 'Forma parte de la primera emisión nacional de Eritrea tras su independencia de Etiopía y fue impreso en Alemania por la prestigiosa casa Giesecke & Devrient.' },
+      { id: 10, tipo: 'billete', nombre: 'Eritrea - 5 Nakfa Eritreo', pais: 'Eritrea', anio: '1997', valorNominal: '5', divisa: 'Nakfa Eritreo', kmCode: 'P-2a', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 1.8, valorMercado: 3.0, precioMinRefES: 2.2, enCirculacion: false, curiosidades: 'De la serie inaugural de 1997 dedicada a la reconstrucción y la educación nacional; el reverso está presidido por un gran árbol sicómoro.' },
+      { id: 11, tipo: 'billete', nombre: 'España - 50 Céntimo Español', pais: 'España', anio: '1937', valorNominal: '0.5', divisa: 'Peseta', kmCode: 'P-93', material: 'Papel', calidad: 'MBC/VF', rareza: 'Poco común', cantidad: 1, costo: 4, valorMercado: 7.5, precioMinRefES: 5, enCirculacion: false, curiosidades: 'Testimonio directo de la Guerra Civil española: emitido por la República ante la escasez de moneda metálica, presenta una clásica alegoría femenina.' },
+      { id: 12, tipo: 'billete', nombre: 'España - 1 Peseta Española', pais: 'España', anio: '1953', valorNominal: '1', divisa: 'Peseta', kmCode: 'P-144a.2', material: 'Papel', calidad: 'EBC/XF', rareza: 'Común', cantidad: 1, costo: 2, valorMercado: 4.5, precioMinRefES: 2.8, enCirculacion: false, curiosidades: 'Luce el retrato del Marqués de Santa Cruz (Álvaro de Bazán) en el anverso y un galeón español en el reverso; una de las piezas más populares de la notafilia española.' },
+      { id: 13, tipo: 'billete', nombre: 'España - 25 Peseta Española', pais: 'España', anio: '1928', valorNominal: '25', divisa: 'Peseta', kmCode: 'P-74b', material: 'Papel', calidad: 'MBC/VF', rareza: 'Escaso', cantidad: 2, costo: 12, valorMercado: 20, precioMinRefES: 15, enCirculacion: false, curiosidades: 'Emisión del Banco de España dedicada al dramaturgo Pedro Calderón de la Barca e impresa en Londres por Bradbury, Wilkinson & Co.' },
+      { id: 14, tipo: 'billete', nombre: 'España - 50 Peseta Española', pais: 'España', anio: '1928', valorNominal: '50', divisa: 'Peseta', kmCode: 'P-75a.1', material: 'Papel', calidad: 'MBC/VF', rareza: 'Escaso', cantidad: 2, costo: 18, valorMercado: 29, precioMinRefES: 22, enCirculacion: false, curiosidades: 'Homenajea al pintor universal Diego Velázquez e incorpora en el reverso un detallado grabado de su célebre obra "Las Meninas".' },
+      { id: 15, tipo: 'billete', nombre: 'España - 100 Peseta Española', pais: 'España', anio: '1925', valorNominal: '100', divisa: 'Peseta', kmCode: 'P-69a.2', material: 'Papel', calidad: 'MBC/VF', rareza: 'Raro', cantidad: 1, costo: 28, valorMercado: 45, precioMinRefES: 32, enCirculacion: false, curiosidades: 'Con la figura del rey Felipe II y el Monasterio de El Escorial; es una de las piezas clásicas más apreciadas de la notafilia española de los años veinte.' },
+      { id: 16, tipo: 'billete', nombre: 'España - 100 Peseta Española', pais: 'España', anio: '1931', valorNominal: '100', divisa: 'Peseta', kmCode: 'P-83a', material: 'Papel', calidad: 'MBC/VF', rareza: 'Poco común', cantidad: 1, costo: 10, valorMercado: 16.5, precioMinRefES: 12, enCirculacion: false, curiosidades: 'Dedicado al Gran Capitán (Gonzalo Fernández de Córdoba), fue emitido el mismo año de proclamación de la Segunda República Española.' },
+      { id: 17, tipo: 'billete', nombre: 'Indonesia - 1 Sen Indonesio', pais: 'Indonesia', anio: '1964', valorNominal: '0.01', divisa: 'Sen', kmCode: 'P-90r', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.4, valorMercado: 0.9, precioMinRefES: 0.6, enCirculacion: false, curiosidades: 'Curioso por su diminuto formato y su valor facial mínimo, emitido justo antes de la fuerte inflación indonesia de mediados de los años sesenta.' },
+      { id: 18, tipo: 'billete', nombre: 'Irak - 1/4 Dinar Iraquí', pais: 'Irak', anio: '1979', valorNominal: '0.25', divisa: 'Dinar Iraquí', kmCode: 'P-67a', material: 'Papel', calidad: 'EBC/XF', rareza: 'Poco común', cantidad: 1, costo: 1.5, valorMercado: 2.8, precioMinRefES: 2, enCirculacion: false, curiosidades: 'De la serie clásica iraquí de finales de los setenta, muestra palmeras datileras en el anverso y la histórica puerta de Bab al-Wastani en Bagdad.' },
+      { id: 19, tipo: 'billete', nombre: 'Irak - 1/2 Dinar Iraquí', pais: 'Irak', anio: '1985', valorNominal: '0.5', divisa: 'Dinar Iraquí', kmCode: 'P-68a.2', material: 'Papel', calidad: 'EBC/XF', rareza: 'Común', cantidad: 1, costo: 1.2, valorMercado: 2.2, precioMinRefES: 1.5, enCirculacion: false, curiosidades: 'Protagonizado por el icónico minarete en espiral de la Gran Mezquita de Samarra, una auténtica joya arquitectónica del siglo IX.' },
+      { id: 20, tipo: 'billete', nombre: 'Irak - 1 Dinar Iraquí', pais: 'Irak', anio: '1984', valorNominal: '1', divisa: 'Dinar Iraquí', kmCode: 'P-69a.3', material: 'Papel', calidad: 'EBC/XF', rareza: 'Común', cantidad: 1, costo: 1.4, valorMercado: 2.4, precioMinRefES: 1.7, enCirculacion: false, curiosidades: 'Exhibe antiguas monedas islámicas junto a la escuela Mustansiriya de Bagdad, considerada una de las universidades más antiguas del mundo islámico.' },
+      { id: 21, tipo: 'billete', nombre: 'Irak - 5 Dinar Iraquí', pais: 'Irak', anio: '1992', valorNominal: '5', divisa: 'Dinar Iraquí', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 1, valorMercado: 1.8, precioMinRefES: 1.2, enCirculacion: false, curiosidades: 'Billete representativo de la etapa de sanciones internacionales de los noventa, con el retrato de Sadam Husein y el monumento al Soldado Desconocido.' },
+      { id: 22, tipo: 'billete', nombre: 'Irak - 25 Dinar Iraquí', pais: 'Irak', anio: '2001', valorNominal: '25', divisa: 'Dinar Iraquí', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.9, valorMercado: 1.6, precioMinRefES: 1.1, enCirculacion: false, curiosidades: 'Diseño de principios de siglo que rinde homenaje a la caballería árabe y reproduce el imponente monumento de la Victoria en Bagdad.' },
+      { id: 23, tipo: 'billete', nombre: 'Irak - 50 Dinar Iraquí', pais: 'Irak', anio: '2003-2015', valorNominal: '50', divisa: 'Dinar Iraquí', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.8, valorMercado: 1.5, precioMinRefES: 1, enCirculacion: true, curiosidades: 'Pertenece a la nueva serie posterior a 2003; muestra los silos de grano de Basora y fue retirado de la circulación en 2015 por su bajo poder adquisitivo.' },
+      { id: 24, tipo: 'billete', nombre: 'Irak - 250 Dinar Iraquí', pais: 'Irak', anio: '1995', valorNominal: '250', divisa: 'Dinar Iraquí', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.7, valorMercado: 1.4, precioMinRefES: 0.9, enCirculacion: false, curiosidades: 'Emisión local de mediados de los noventa impresa en papel de menor calidad debido al embargo internacional, con la presa de Qadisiyah.' },
+      { id: 25, tipo: 'billete', nombre: 'Irak - 1000 Dinar Iraquí', pais: 'Irak', anio: '2003', valorNominal: '1000', divisa: 'Dinar Iraquí', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 1.5, valorMercado: 2.6, precioMinRefES: 1.8, enCirculacion: true, curiosidades: 'Combina un histórico dinar de oro abasí en el anverso con la escuela Mustansiriya en el reverso; sigue siendo uno de los billetes iraquíes más reconocibles.' },
+      { id: 26, tipo: 'billete', nombre: 'Islas Cook - 3 Dólar de Islas Cook', pais: 'Islas Cook', anio: '2021', valorNominal: '3', divisa: 'Dólar de Islas Cook', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 4.5, valorMercado: 8.5, precioMinRefES: 6, enCirculacion: true, curiosidades: 'Célebre por su inusual valor facial de 3 dólares y su espectacular diseño marino con tiburones y fauna tropical del Pacífico Sur.' },
+      { id: 27, tipo: 'billete', nombre: 'Islas Salomón - 2 Dólar de las Islas Salomón', pais: 'Islas Salomón', anio: '2001', valorNominal: '2', divisa: 'Dólar Islas Salomón', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 1.5, valorMercado: 3, precioMinRefES: 2, enCirculacion: false, curiosidades: 'Refleja la cultura tradicional del archipiélago melanesio mediante escenas de pescadores locales junto al escudo nacional.' },
+      { id: 28, tipo: 'billete', nombre: 'Islas Salomón - 5 Dólar de las Islas Salomón', pais: 'Islas Salomón', anio: '2019', valorNominal: '5', divisa: 'Dólar Islas Salomón', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 2.5, valorMercado: 4.2, precioMinRefES: 3, enCirculacion: true, curiosidades: 'Confeccionado en sustrato moderno de alta durabilidad con vibrantes tonos azules y motivos de la vida costera de las Islas Salomón.' },
+      { id: 29, tipo: 'billete', nombre: 'Islas Salomón - 10 Dólar de las Islas Salomón', pais: 'Islas Salomón', anio: '2017', valorNominal: '10', divisa: 'Dólar Islas Salomón', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 3.5, valorMercado: 5.8, precioMinRefES: 4.2, enCirculacion: true, curiosidades: 'Pone en valor las canoas tradicionales y el arte artesanal característico de las comunidades isleñas del Pacífico.' },
+      { id: 30, tipo: 'billete', nombre: 'Laos - 500 Kip de Laos', pais: 'Laos', anio: '1988', valorNominal: '500', divisa: 'Kip', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.4, valorMercado: 0.9, precioMinRefES: 0.5, enCirculacion: true, curiosidades: 'Representa escenas agrícolas e infraestructuras hidroeléctricas de la República Democrática Popular Lao durante su etapa de desarrollo rural.' },
+      { id: 31, tipo: 'billete', nombre: 'Madagascar - 100 Ariary malgache', pais: 'Madagascar', anio: '2017', valorNominal: '100', divisa: 'Ariary', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.4, valorMercado: 0.8, precioMinRefES: 0.5, enCirculacion: true, curiosidades: 'Resalta la extraordinaria biodiversidad endémica de Madagascar, incluyendo sus famosas aves y paisajes naturales únicos en el mundo.' },
+      { id: 32, tipo: 'billete', nombre: 'Malawi - 20 Kwacha de Malawi', pais: 'Malawi', anio: '2020', valorNominal: '20', divisa: 'Kwacha', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.4, valorMercado: 0.9, precioMinRefES: 0.6, enCirculacion: true, curiosidades: 'Lleva el retrato de Inkosi ya Makhosi M\'mbelwa II y una escena dedicada a la educación superior en la Universidad de Malawi.' },
+      { id: 33, tipo: 'billete', nombre: 'Nueva Zelanda - 50 Dólar de Nueva Zelanda', pais: 'Nueva Zelanda', anio: '2021', valorNominal: '50', divisa: 'Dólar NZ', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Escaso', cantidad: 1, costo: 30, valorMercado: 38, precioMinRefES: 33, enCirculacion: true, curiosidades: 'Dedicado a Sir Apirana Ngata, líder maorí fundamental en la historia cultural y política neozelandesa, acompañado del ave autóctona kōkako.' },
+      { id: 34, tipo: 'billete', nombre: 'Papúa Nueva Guinea - 2 Kina de Papua Nueva Guinea', pais: 'Papúa Nueva Guinea', anio: '2023', valorNominal: '2', divisa: 'Kina', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 1.5, valorMercado: 2.8, precioMinRefES: 1.9, enCirculacion: true, curiosidades: 'Muestra el emblemático hacha ceremonial y la arquitectura tradicional del Parlamento Nacional en Port Moresby.' },
+      { id: 35, tipo: 'billete', nombre: 'Rusia, Imperio - 5 Rublo Ruso', pais: 'Rusia, Imperio', anio: '1909-1912', valorNominal: '5', divisa: 'Rublo', kmCode: '', material: 'Papel', calidad: 'MBC/VF', rareza: 'Poco común', cantidad: 1, costo: 5, valorMercado: 9, precioMinRefES: 6.5, enCirculacion: false, curiosidades: 'De los últimos rublos zaristas emitidos antes de la Revolución de 1917; conserva las firmas originales de los administradores imperiales.' },
+      { id: 36, tipo: 'billete', nombre: 'Rusia, Imperio - 10 Rublo Ruso', pais: 'Rusia, Imperio', anio: '1909-1912', valorNominal: '10', divisa: 'Rublo', kmCode: '', material: 'Papel', calidad: 'MBC/VF', rareza: 'Poco común', cantidad: 1, costo: 6, valorMercado: 11, precioMinRefES: 7.5, enCirculacion: false, curiosidades: 'Billete imperial de gran formato popularmente conocido en España como "rublo zarista", que circuló ampliamente durante la Primera Guerra Mundial.' },
+      { id: 37, tipo: 'billete', nombre: 'Samoa - 5 Tālā de Samoa', pais: 'Samoa', anio: '2017', valorNominal: '5', divisa: 'Tālā', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 2.8, valorMercado: 5, precioMinRefES: 3.5, enCirculacion: true, curiosidades: 'Combina las playas y palmeras de Samoa con Villa Vailima, la histórica residencia del escritor Robert Louis Stevenson.' },
+      { id: 38, tipo: 'billete', nombre: 'Samoa Occidental - 5 Libra de Samoa Occidental', pais: 'Samoa Occidental', anio: '2020', valorNominal: '5', divisa: 'Libra', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Escaso', cantidad: 1, costo: 4, valorMercado: 7.5, precioMinRefES: 5, enCirculacion: false, curiosidades: 'Evoca la denominación histórica en libras de Samoa Occidental, una referencia muy buscada dentro del coleccionismo de Oceanía.' },
+      { id: 39, tipo: 'billete', nombre: 'Santo Tomé y Príncipe - 5000 Dobra', pais: 'Santo Tomé y Príncipe', anio: '2004', valorNominal: '5000', divisa: 'Dobra', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 2, valorMercado: 3.8, precioMinRefES: 2.5, enCirculacion: false, curiosidades: 'Retrata al líder histórico Rei Amador y escenas de cultivos tropicales antes de la reconversión monetaria que se aplicó en 2018.' },
+      { id: 40, tipo: 'billete', nombre: 'Siria - 5 Libra Siria', pais: 'Siria', anio: '1991', valorNominal: '5', divisa: 'Libra Siria', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.4, valorMercado: 0.9, precioMinRefES: 0.6, enCirculacion: false, curiosidades: 'Incluye la figura de la reina Zenobia de Palmira acompañada de las ruinas clásicas de esta legendaria ciudad en el desierto.' },
+      { id: 41, tipo: 'billete', nombre: 'Siria - 50 Libra Siria', pais: 'Siria', anio: '2021', valorNominal: '50', divisa: 'Libra Siria', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.5, valorMercado: 1.0, precioMinRefES: 0.7, enCirculacion: true, curiosidades: 'Perteneciente a la serie moderna siria que incorpora motivos arqueológicos y la arquitectura histórica de Damasco y Alepo.' },
+      { id: 42, tipo: 'billete', nombre: 'Siria - 100 Libra Siria', pais: 'Siria', anio: '2021', valorNominal: '100', divisa: 'Libra Siria', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.6, valorMercado: 1.2, precioMinRefES: 0.8, enCirculacion: true, curiosidades: 'Destaca el monumental anfiteatro romano de Bosra, considerado uno de los mejor conservados de toda la antigüedad clásica.' },
+      { id: 43, tipo: 'billete', nombre: 'Siria - 200 Libra Siria', pais: 'Siria', anio: '2021', valorNominal: '200', divisa: 'Libra Siria', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.8, valorMercado: 1.5, precioMinRefES: 1, enCirculacion: true, curiosidades: 'Muestra las célebres norias de Hama, ingeniosas ruedas hidráulicas medievales de madera situadas sobre el río Orontes.' },
+      { id: 44, tipo: 'billete', nombre: 'Siria - 500 Libra Siria', pais: 'Siria', anio: '2013', valorNominal: '500', divisa: 'Libra Siria', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 1.1, valorMercado: 2, precioMinRefES: 1.3, enCirculacion: true, curiosidades: 'Reproduce la Ópera de Damasco y una antigua tablilla musical de Ugarit, cuna de la notación musical más antigua conocida.' },
+      { id: 45, tipo: 'billete', nombre: 'Siria - 1000 Libra Siria', pais: 'Siria', anio: '2013', valorNominal: '1000', divisa: 'Libra Siria', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 1.5, valorMercado: 2.8, precioMinRefES: 1.9, enCirculacion: true, curiosidades: 'Combina el anfiteatro romano de Bosra con un antiguo mosaico romano dedicado a la vendimia en la región de Suwayda.' },
+      { id: 46, tipo: 'billete', nombre: 'Siria - 2000 Libra Siria', pais: 'Siria', anio: '2021', valorNominal: '2000', divisa: 'Libra Siria', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 2.2, valorMercado: 3.8, precioMinRefES: 2.6, enCirculacion: true, curiosidades: 'Presenta el retrato de Bashar al-Ásad y la mezquita de los Omeyas en Damasco; fue una de las denominaciones altas introducidas por la inflación.' },
+      { id: 47, tipo: 'billete', nombre: 'Siria - 5000 Libra Siria', pais: 'Siria', anio: '2023', valorNominal: '5000', divisa: 'Libra Siria', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 3.2, valorMercado: 5.5, precioMinRefES: 3.8, enCirculacion: true, curiosidades: 'Es el billete de mayor valor facial emitido en Siria en esta etapa, con escenas de soldados y patrimonio monumental nacional.' },
+      { id: 48, tipo: 'billete', nombre: 'Sri Lanka - 20 Rupia de Sri Lanka', pais: 'Sri Lanka', anio: '2021', valorNominal: '20', divisa: 'Rupia', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.4, valorMercado: 0.9, precioMinRefES: 0.6, enCirculacion: true, curiosidades: 'Destaca por la orientación vertical de su reverso, donde aparecen danzantes tradicionales junto al puerto de Colombo.' },
+      { id: 49, tipo: 'billete', nombre: 'Tayikistán - 1 Diram Tajikistaní', pais: 'Tayikistán', anio: '1999', valorNominal: '0.01', divisa: 'Diram', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.3, valorMercado: 0.7, precioMinRefES: 0.5, enCirculacion: false, curiosidades: 'Billete de menor denominación de la serie de 1999 previa a la consolidación del somoni; muestra el Teatro de Ópera de Dusambé.' },
+      { id: 50, tipo: 'billete', nombre: 'Tayikistán - 1 Rublo Tajikistaní', pais: 'Tayikistán', anio: '1994', valorNominal: '1', divisa: 'Rublo', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.4, valorMercado: 0.8, precioMinRefES: 0.5, enCirculacion: false, curiosidades: 'Emisión transitoria de 1994 tras el colapso soviético, con escasa circulación real antes de la reforma monetaria del país.' },
+      { id: 51, tipo: 'billete', nombre: 'Tayikistán - 200 Rublo Tajikistaní', pais: 'Tayikistán', anio: '1994', valorNominal: '200', divisa: 'Rublo', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 1.2, valorMercado: 2.2, precioMinRefES: 1.5, enCirculacion: false, curiosidades: 'Pertenece a la misma serie transitoria de 1994; luce el escudo estatal de Tayikistán y un diseño geométrico clásico de seguridad.' },
+      { id: 52, tipo: 'billete', nombre: 'Tonga - 1 Pa\'anga de Tonga', pais: 'Tonga', anio: '2009', valorNominal: '1', divisa: 'Pa\'anga', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 1.5, valorMercado: 2.8, precioMinRefES: 1.9, enCirculacion: false, curiosidades: 'Retrata al rey George Tupou V en el anverso e incluye una evocadora escena de ballenas jorobadas en las aguas del reino.' },
+      { id: 53, tipo: 'billete', nombre: 'Tonga - 2 Pa\'anga de Tonga', pais: 'Tonga', anio: '2023', valorNominal: '2', divisa: 'Pa\'anga', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 2, valorMercado: 3.8, precioMinRefES: 2.5, enCirculacion: true, curiosidades: 'Emisión moderna protagonizada por el rey Tupou VI junto a elementos representativos de la flora y fauna autóctona de Tonga.' },
+      { id: 54, tipo: 'billete', nombre: 'Ucrania - 1 Hryvnia Ucraniana', pais: 'Ucrania', anio: '2014', valorNominal: '1', divisa: 'Hryvnia', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.4, valorMercado: 0.9, precioMinRefES: 0.5, enCirculacion: true, curiosidades: 'Retrata al príncipe Volodímir el Grande, figura fundacional de la Rus de Kiev en el siglo X y símbolo histórico de Ucrania.' },
+      { id: 55, tipo: 'billete', nombre: 'Unión Europea - 50 Euro', pais: 'Unión Europea', anio: '2017', valorNominal: '50', divisa: 'Euro', kmCode: '', material: 'Papel', calidad: 'EBC/XF', rareza: 'Común', cantidad: 1, costo: 50, valorMercado: 50, precioMinRefES: 50, enCirculacion: true, curiosidades: 'Pertenece a la Serie Europa e incorpora la innovadora ventana transparente en el holograma de la princesa Europa junto a arquitectura renacentista.' },
+      { id: 56, tipo: 'billete', nombre: 'Unión Europea - 50 Euro', pais: 'Unión Europea', anio: '2017', valorNominal: '50', divisa: 'Euro', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 50, valorMercado: 52, precioMinRefES: 50, enCirculacion: true, curiosidades: 'El billete de 50 € de la Serie Europa es el más utilizado en transacciones cotidianas en efectivo en toda la eurozona.' },
+      { id: 57, tipo: 'billete', nombre: 'Vanuatu - 200 Vatu de Vanuatu', pais: 'Vanuatu', anio: '2014', valorNominal: '200', divisa: 'Vatu', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 3, valorMercado: 5.5, precioMinRefES: 3.8, enCirculacion: true, curiosidades: 'Impreso en colorido polímero resistente a la humedad tropical, con esculturas tradicionales y escenas de vida familiar en la isla.' },
+      { id: 58, tipo: 'billete', nombre: 'Yemen, República Árabe - 10 Rial Yemení', pais: 'Yemen, República Árabe', anio: '1990', valorNominal: '10', divisa: 'Rial Yemení', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.5, valorMercado: 1.0, precioMinRefES: 0.7, enCirculacion: false, curiosidades: 'Una de las primeras emisiones del Yemen unificado en 1990, protagonizada por la singular arquitectura tradicional de Saná.' },
+      { id: 59, tipo: 'billete', nombre: 'Yemen, República Árabe - 20 Rial Yemení', pais: 'Yemen, República Árabe', anio: '1990', valorNominal: '20', divisa: 'Rial Yemení', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Común', cantidad: 1, costo: 0.6, valorMercado: 1.2, precioMinRefES: 0.8, enCirculacion: false, curiosidades: 'Muestra la célebre estatua de bronce de Ma\'dikarib junto a las icónicas casas-torre de adobe características de la capital yemení.' },
+      { id: 60, tipo: 'billete', nombre: 'Yemen, República Árabe - 100 Rial Yemení', pais: 'Yemen, República Árabe', anio: '2018', valorNominal: '100', divisa: 'Rial Yemení', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 0.9, valorMercado: 1.8, precioMinRefES: 1.2, enCirculacion: true, curiosidades: 'Exhibe el extraordinario drago de Socotra ("árbol sangre de drago"), una especie botánica endémica única en el planeta.' },
+      { id: 61, tipo: 'billete', nombre: 'Yemen, República Árabe - 200 Rial Yemení', pais: 'Yemen, República Árabe', anio: '2018', valorNominal: '200', divisa: 'Rial Yemení', kmCode: '', material: 'Papel', calidad: 'SC/UNC', rareza: 'Poco común', cantidad: 1, costo: 1.3, valorMercado: 2.5, precioMinRefES: 1.7, enCirculacion: true, curiosidades: 'Dedicado al histórico fuerte de Zabid, antigua ciudad declarada Patrimonio de la Humanidad por la UNESCO y célebre centro de estudio.' }
+    ];
+
+    /* Estado de la app */
+    let items = [];
+    let wishes = [];
+    let friends = [];
+    let config = {
+      lang: 'es',
+      currency: 'EUR',
+      nick: 'Coleccionista',
+      email: '',
+      edad: '',
+      sexo: '',
+      localidad: '',
+      pais: '',
+      privacidad: 'privado',
+      ageOk: false,
+      consent: false
+    };
+    let typeFilter = 'todos';
+    let statsFilter = 'todos';
+    let currentView = 'grid';
+    let formImgs = { anverso: '', reverso: '' };
+    let batchResults = [];
+
+    /* =========================================================================
+       UTILIDADES
+       ========================================================================= */
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function getCur() { return CURRENCIES[config.currency] || CURRENCIES.EUR; }
+    function formatMoney(eurAmount) {
+      const c = getCur();
+      const val = (Number(eurAmount) || 0) * c.rate;
+      const dec = (config.currency === 'JPY' || config.currency === 'KRW') ? 0 : 2;
+      return val.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' ' + c.symbol;
+    }
+    function getContinent(pais) { return CONTINENT_MAP[pais] || 'Europa'; }
+    function tipoLabel(t) { return t === 'moneda' ? 'Moneda' : t === 'sello' ? 'Sello' : 'Billete'; }
+    function rarityCls(r) {
+      if (r === 'Poco común') return 'r-poco';
+      if (r === 'Escaso') return 'r-escaso';
+      if (r === 'Raro') return 'r-raro';
+      if (r === 'Muy raro') return 'r-muy';
+      return 'r-comun';
+    }
+    function getShopLinks(item) {
+      const q = encodeURIComponent(`${item.pais || ''} ${item.valorNominal || ''} ${item.anio || ''} ${tipoLabel(item.tipo)}`.trim());
+      return [
+        { name: 'Todocoleccion', url: `https://www.google.com/search?q=site:todocoleccion.net+${q}` },
+        { name: 'Foronum', url: `https://www.google.com/search?q=site:foronum.com+${q}` },
+        { name: 'La Lonja', url: `https://www.google.com/search?q=numismatica+la+lonja+${q}` },
+        { name: 'Llamas', url: `https://www.google.com/search?q=numismatica+llamas+${q}` },
+        { name: 'Ibercoin', url: `https://www.google.com/search?q=site:ibercoin.com+${q}` },
+        { name: 'VCoins', url: `https://www.google.com/search?q=site:vcoins.com+${q}` }
+      ];
+    }
+    function shopLinksHtml(item) {
+      return getShopLinks(item).map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.name} ↗</a>`).join('');
+    }
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const d = document.createElement('div');
+      d.className = `toast ${type}`;
+      d.textContent = msg;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 3200);
+    }
+    function handleLogoFallback(imgEl, svgId) {
+      imgEl.classList.add('hidden');
+      const s = document.getElementById(svgId);
+      if (s) s.classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       PERSISTENCIA
+       ========================================================================= */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          items = Array.isArray(d.items) && d.items.length ? d.items : JSON.parse(JSON.stringify(INITIAL_ITEMS));
+          wishes = Array.isArray(d.wishes) ? d.wishes : [];
+          friends = Array.isArray(d.friends) ? d.friends : [];
+          config = Object.assign(config, d.config || {});
+        } else {
+          items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+          wishes = [{ id: 1, tipo: 'billete', pais: 'España', valor: '1000 Pesetas', anio: '1928', precioObjetivo: 35, notas: 'Serie Carlos I' }];
+        }
+      } catch (e) {
+        items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+      }
+      if (!config.consent) document.getElementById('consent-banner').classList.remove('hidden');
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, wishes, friends, config }));
+      } catch (e) {
+        showToast('No se pudo guardar en localStorage.', 'error');
+      }
+    }
+    function acceptConsent() {
+      config.consent = true;
+      saveState();
+      document.getElementById('consent-banner').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       IDIOMAS, MONEDAS Y MARCA FIJA (Pecunic — The art of collecting)
+       ========================================================================= */
+    function populateSelectors() {
+      const langOpts = Object.entries(I18N).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+      const curOpts = Object.entries(CURRENCIES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+      document.getElementById('cfg-lang').innerHTML = langOpts;
+      document.getElementById('cfg-currency').innerHTML = curOpts;
+    }
+
+    function applyBrandingAndI18n() {
+      const dict = I18N[config.lang] || I18N.es;
+      const nick = (config.nick || 'Coleccionista').trim();
+
+      document.getElementById('header-greeting').innerHTML = `${esc(dict.hello)} <span class="accent">${esc(nick)}</span>; ${esc(dict.welcome)} <span class="accent">${BRAND_NAME}</span>`;
+      document.title = `${BRAND_NAME} — ${BRAND_SLOGAN}`;
+      document.documentElement.dir = config.lang === 'ar' ? 'rtl' : 'ltr';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById('cfg-lang').value = config.lang;
+      document.getElementById('cfg-currency').value = config.currency;
+      document.getElementById('wish-price-label').textContent = `Precio objetivo (${getCur().symbol})`;
+    }
+
+    function changeLang(l) { config.lang = l; saveState(); applyBrandingAndI18n(); }
+    function changeCurrency(c) { config.currency = c; saveState(); applyBrandingAndI18n(); renderCatalog(); renderStats(); renderWishes(); }
+
+    /* =========================================================================
+       NAVEGACIÓN Y CATÁLOGO
+       ========================================================================= */
+    function switchTab(tab) {
+      ['catalogo','estadisticas','escaner','deseos','configuracion'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'estadisticas') renderStats();
+      if (tab === 'deseos') renderWishes();
+      if (tab === 'configuracion') renderConfig();
+    }
+
+    function setTypeFilter(t) {
+      typeFilter = t;
+      document.querySelectorAll('#type-pills .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.type === t));
+      renderCatalog();
+    }
+    function setStatsFilter(t) {
+      statsFilter = t;
+      document.querySelectorAll('#stats-pills .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.st === t));
+      renderStats();
+    }
+    function setView(v) {
+      currentView = v;
+      document.getElementById('btn-view-grid').classList.toggle('active', v === 'grid');
+      document.getElementById('btn-view-list').classList.toggle('active', v === 'list');
+      document.getElementById('view-grid').classList.toggle('hidden', v !== 'grid');
+      document.getElementById('view-list').classList.toggle('hidden', v !== 'list');
+    }
+
+    function getFilteredItems() {
+      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+      const pais = document.getElementById('filter-pais').value;
+      const mat = document.getElementById('filter-material').value;
+      const rar = document.getElementById('filter-rareza').value;
+      const circ = document.getElementById('filter-circulacion').value;
+      const dup = document.getElementById('filter-duplicados').checked;
+      const sort = document.getElementById('sort-by').value;
+
+      let list = items.filter(i => {
+        if (typeFilter !== 'todos' && i.tipo !== typeFilter) return false;
+        if (q) {
+          const hay = `${i.nombre} ${i.pais} ${i.kmCode || ''} ${i.serie || ''} ${i.curiosidades || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (pais && i.pais !== pais) return false;
+        if (mat && (i.material || '').toLowerCase().indexOf(mat.toLowerCase()) === -1) return false;
+        if (rar && (i.rareza || 'Común') !== rar) return false;
+        if (circ === 'true' && !i.enCirculacion) return false;
+        if (circ === 'false' && i.enCirculacion) return false;
+        if (dup && (parseInt(i.cantidad, 10) || 1) <= 1) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'pais-asc') return a.pais.localeCompare(b.pais, 'es');
+        if (sort === 'anio-asc') return (parseInt(a.anio, 10) || 0) - (parseInt(b.anio, 10) || 0);
+        if (sort === 'anio-desc') return (parseInt(b.anio, 10) || 0) - (parseInt(a.anio, 10) || 0);
+        if (sort === 'valor-desc') return (parseFloat(b.valorNominal) || 0) - (parseFloat(a.valorNominal) || 0);
+        if (sort === 'mercado-desc') return (Number(b.valorMercado) || 0) - (Number(a.valorMercado) || 0);
+        if (sort === 'costo-desc') return (Number(b.costo) || 0) - (Number(a.costo) || 0);
+        if (sort === 'rareza-desc') return (RARITY_ORDER[b.rareza || 'Común'] || 1) - (RARITY_ORDER[a.rareza || 'Común'] || 1);
+        return 0;
+      });
+      return list;
+    }
+
+    function renderCatalog() {
+      const sel = document.getElementById('filter-pais');
+      const curPais = sel.value;
+      const countries = [...new Set(items.map(i => i.pais))].sort((a, b) => a.localeCompare(b, 'es'));
+      sel.innerHTML = '<option value="">Todos los países</option>' + countries.map(c => `<option value="${esc(c)}" ${c === curPais ? 'selected' : ''}>${esc(c)}</option>`).join('');
+
+      document.getElementById('badge-catalogo').textContent = items.length;
+      document.getElementById('badge-deseos').textContent = wishes.length;
+
+      const list = getFilteredItems();
+      const unid = list.reduce((a, i) => a + (parseInt(i.cantidad, 10) || 1), 0);
+      const inv = list.reduce((a, i) => a + (Number(i.costo) || 0) * (parseInt(i.cantidad, 10) || 1), 0);
+      const mkt = list.reduce((a, i) => a + (Number(i.valorMercado) || 0) * (parseInt(i.cantidad, 10) || 1), 0);
+      const bal = mkt - inv;
+      const pct = inv > 0 ? (bal / inv) * 100 : 0;
+
+      document.getElementById('kpi-unidades').textContent = unid;
+      document.getElementById('kpi-registros').textContent = list.length;
+      document.getElementById('kpi-inversion').textContent = formatMoney(inv);
+      document.getElementById('kpi-mercado').textContent = formatMoney(mkt);
+      document.getElementById('kpi-balance').textContent = (bal > 0 ? '+' : '') + formatMoney(bal);
+      document.getElementById('kpi-balance').style.color = bal > 0 ? 'var(--color-ganancia)' : bal < 0 ? 'var(--color-perdida)' : 'var(--text-sepia)';
+      document.getElementById('kpi-balance-card').className = 'kpi-card ' + (bal > 0 ? 'green' : bal < 0 ? 'red' : '');
+      document.getElementById('kpi-balance-pct').textContent = (bal > 0 ? '+' : '') + pct.toFixed(1).replace('.', ',') + ' %';
+      document.getElementById('catalog-count').textContent = `Mostrando ${list.length} de ${items.length} piezas`;
+
+      const grid = document.getElementById('view-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="panel" style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-sepia-muted);">No hay piezas con estos filtros.</div>';
+      } else {
+        grid.innerHTML = list.map(i => {
+          const qty = parseInt(i.cantidad, 10) || 1;
+          const b = ((Number(i.valorMercado) || 0) - (Number(i.costo) || 0)) * qty;
+          return `
+            <article class="item-card">
+              <div class="item-thumb" onclick="openViewerModal(${i.id})">
+                ${i.fotoAnverso
+                  ? `<img src="${i.fotoAnverso}" alt="${esc(i.nombre)}" />`
+                  : `<div class="item-placeholder"><div class="val">${esc(i.valorNominal)} ${esc(i.divisa || '')}</div><div class="cur">${esc(i.pais)} · ${esc(i.anio || 's/f')}</div></div>`}
+                <div class="thumb-badges">
+                  <span class="badge badge-${i.tipo}">${tipoLabel(i.tipo)}</span>
+                  <div style="display:flex;gap:4px;">
+                    ${qty > 1 ? `<span class="badge badge-dup">x${qty}</span>` : ''}
+                    <span class="badge ${i.enCirculacion ? 'badge-circ' : 'badge-desc'}">${i.enCirculacion ? 'Circ.' : 'Desc.'}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="item-body">
+                <div class="item-meta">
+                  <span>${esc(i.kmCode || i.material || '—')}</span>
+                  <span class="badge ${rarityCls(i.rareza)}">${esc(i.rareza || 'Común')}</span>
+                </div>
+                <div class="item-title" onclick="openViewerModal(${i.id})">${esc(i.nombre)}</div>
+                ${i.curiosidades ? `<div class="item-curio">${esc(i.curiosidades)}</div>` : ''}
+                <div class="item-prices">
+                  <div><span class="lbl">Costo</span><strong>${formatMoney(i.costo)}</strong></div>
+                  <div><span class="lbl">Mercado</span><strong>${formatMoney(i.valorMercado)}</strong></div>
+                  <div style="text-align:right;"><span class="lbl">Balance</span><strong class="${b > 0 ? 'text-pos' : b < 0 ? 'text-neg' : ''}">${b > 0 ? '+' : ''}${formatMoney(b)}</strong></div>
+                </div>
+                <div class="item-footer">
+                  <div class="ext-links">${getShopLinks(i).slice(0, 3).map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.name}</a>`).join('')}</div>
+                  <button class="btn btn-sm" onclick="openEditModal(${i.id})">Editar</button>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      document.getElementById('list-tbody').innerHTML = list.map(i => {
+        const qty = parseInt(i.cantidad, 10) || 1;
+        const b = ((Number(i.valorMercado) || 0) - (Number(i.costo) || 0)) * qty;
+        return `
+          <tr>
+            <td><strong style="cursor:pointer;" onclick="openViewerModal(${i.id})">${esc(i.nombre)}</strong><div style="font-size:11px;color:var(--text-sepia-muted);">${esc(i.kmCode || '')}</div></td>
+            <td><span class="badge badge-${i.tipo}">${tipoLabel(i.tipo)}</span></td>
+            <td>${esc(i.pais)}</td>
+            <td>${esc(i.anio || '—')}</td>
+            <td>${esc(i.material || '—')} · ${esc(i.calidad || '')}</td>
+            <td><span class="badge ${rarityCls(i.rareza)}">${esc(i.rareza || 'Común')}</span></td>
+            <td class="center">${qty}</td>
+            <td class="num">${formatMoney(i.costo)}</td>
+            <td class="num">${formatMoney(i.valorMercado)}</td>
+            <td class="num ${b > 0 ? 'text-pos' : b < 0 ? 'text-neg' : ''}">${b > 0 ? '+' : ''}${formatMoney(b)}</td>
+            <td class="center"><button class="btn btn-sm" onclick="openEditModal(${i.id})">Editar</button></td>
+          </tr>`;
+      }).join('');
+    }
+
+    function clearFilters() {
+      ['filter-search','filter-pais','filter-material','filter-rareza','filter-circulacion'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('filter-duplicados').checked = false;
+      document.getElementById('sort-by').value = 'pais-asc';
+      renderCatalog();
+    }
+
+    /* =========================================================================
+       ESTADÍSTICAS
+       ========================================================================= */
+    function renderBars(id, data, total, cls = '') {
+      document.getElementById(id).innerHTML = Object.entries(data).map(([k, v]) => {
+        const pct = total > 0 ? (v / total) * 100 : 0;
+        return `<div class="bar-row"><div class="bar-row-head"><span>${esc(k)}</span><strong>${v} (${pct.toFixed(0)}%)</strong></div><div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+    }
+
+    function renderStats() {
+      const pool = statsFilter === 'todos' ? items : items.filter(i => i.tipo === statsFilter);
+      const total = pool.length;
+      const paises = new Set(pool.map(i => i.pais)).size;
+      const unid = pool.reduce((a, i) => a + (parseInt(i.cantidad, 10) || 1), 0);
+      const inv = pool.reduce((a, i) => a + (Number(i.costo) || 0) * (parseInt(i.cantidad, 10) || 1), 0);
+      const mkt = pool.reduce((a, i) => a + (Number(i.valorMercado) || 0) * (parseInt(i.cantidad, 10) || 1), 0);
+      const bal = mkt - inv;
+
+      document.getElementById('st-paises').textContent = paises;
+      document.getElementById('st-paises-pct').textContent = ((paises / 195) * 100).toFixed(1) + '%';
+      document.getElementById('st-cobertura-bar').style.width = ((paises / 195) * 100) + '%';
+      document.getElementById('st-unicas').textContent = total;
+      document.getElementById('st-unidades').textContent = unid;
+      document.getElementById('st-valor').textContent = formatMoney(mkt);
+      document.getElementById('st-inversion').textContent = formatMoney(inv);
+      document.getElementById('st-balance').textContent = (bal > 0 ? '+' : '') + formatMoney(bal);
+      document.getElementById('st-balance').style.color = bal > 0 ? 'var(--color-ganancia)' : bal < 0 ? 'var(--color-perdida)' : 'var(--text-sepia)';
+
+      const tipos = { Billetes: 0, Monedas: 0, Sellos: 0 };
+      items.forEach(i => { if (i.tipo === 'moneda') tipos.Monedas++; else if (i.tipo === 'sello') tipos.Sellos++; else tipos.Billetes++; });
+      renderBars('chart-tipos', tipos, items.length, 'billete');
+
+      const cont = { Europa: 0, Asia: 0, América: 0, África: 0, Oceanía: 0 };
+      const rar = { 'Común': 0, 'Poco común': 0, 'Escaso': 0, 'Raro': 0, 'Muy raro': 0 };
+      const cal = {};
+      const mat = {};
+      pool.forEach(i => {
+        const c = getContinent(i.pais); cont[c] = (cont[c] || 0) + 1;
+        const r = i.rareza || 'Común'; rar[r] = (rar[r] || 0) + 1;
+        const q = i.calidad || 'Sin esp.'; cal[q] = (cal[q] || 0) + 1;
+        const m = i.material || 'Papel'; mat[m] = (mat[m] || 0) + 1;
+      });
+      renderBars('chart-continentes', cont, total, 'moneda');
+      renderBars('chart-rareza', rar, total, 'red');
+      renderBars('chart-calidad', cal, total);
+      renderBars('chart-material', mat, total, 'sello');
+    }
+
+    /* =========================================================================
+       MODAL EDITAR / VISOR / IA
+       ========================================================================= */
+    function toggleTypeFields() {
+      const t = document.getElementById('form-tipo').value;
+      document.getElementById('extra-moneda').classList.toggle('hidden', t !== 'moneda');
+      document.getElementById('extra-sello').classList.toggle('hidden', t !== 'sello');
+    }
+    function handleFormImg(ev, side) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        formImgs[side] = e.target.result;
+        const img = document.getElementById(`prev-${side}`);
+        img.src = e.target.result; img.classList.remove('hidden');
+      };
+      r.readAsDataURL(f);
+    }
+    function clearFormImg(side) {
+      formImgs[side] = '';
+      document.getElementById(`prev-${side}`).classList.add('hidden');
+      document.getElementById(`file-${side}`).value = '';
+    }
+
+    function openEditModal(id) {
+      const delBtn = document.getElementById('btn-delete-item');
+      if (id !== null) {
+        const i = items.find(x => x.id === id); if (!i) return;
+        document.getElementById('edit-modal-title').textContent = 'Editar pieza';
+        delBtn.classList.remove('hidden');
+        document.getElementById('form-id').value = i.id;
+        document.getElementById('form-tipo').value = i.tipo || 'billete';
+        document.getElementById('form-nombre').value = i.nombre || '';
+        document.getElementById('form-pais').value = i.pais || '';
+        document.getElementById('form-anio').value = i.anio || '';
+        document.getElementById('form-valor').value = i.valorNominal || '';
+        document.getElementById('form-divisa').value = i.divisa || '';
+        document.getElementById('form-serie').value = i.serie || '';
+        document.getElementById('form-km').value = i.kmCode || '';
+        document.getElementById('form-material').value = i.material || '';
+        document.getElementById('form-calidad').value = i.calidad || 'SC/UNC';
+        document.getElementById('form-rareza').value = i.rareza || 'Común';
+        document.getElementById('form-cantidad').value = i.cantidad || 1;
+        document.getElementById('form-costo').value = i.costo || 0;
+        document.getElementById('form-mercado').value = i.valorMercado || 0;
+        document.getElementById('form-refes').value = i.precioMinRefES || 0;
+        document.getElementById('form-circulacion').checked = !!i.enCirculacion;
+        document.getElementById('form-curiosidades').value = i.curiosidades || '';
+        document.getElementById('form-notas').value = i.notas || '';
+        formImgs.anverso = i.fotoAnverso || ''; formImgs.reverso = i.fotoReverso || '';
+        ['anverso','reverso'].forEach(s => {
+          const im = document.getElementById(`prev-${s}`);
+          if (formImgs[s]) { im.src = formImgs[s]; im.classList.remove('hidden'); } else { im.classList.add('hidden'); }
+        });
+        document.getElementById('edit-ext-links').innerHTML = shopLinksHtml(i);
+      } else {
+        document.getElementById('edit-modal-title').textContent = 'Añadir pieza';
+        delBtn.classList.add('hidden');
+        document.getElementById('edit-form').reset();
+        document.getElementById('form-id').value = '';
+        document.getElementById('form-cantidad').value = 1;
+        clearFormImg('anverso'); clearFormImg('reverso');
+        document.getElementById('edit-ext-links').innerHTML = '';
+      }
+      toggleTypeFields();
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+    function closeEditModal() { document.getElementById('edit-modal').classList.add('hidden'); }
+
+    function saveItemForm(ev) {
+      ev.preventDefault();
+      const idVal = document.getElementById('form-id').value;
+      const obj = {
+        id: idVal ? Number(idVal) : (items.reduce((m, x) => Math.max(m, x.id), 0) + 1),
+        tipo: document.getElementById('form-tipo').value,
+        nombre: document.getElementById('form-nombre').value.trim(),
+        pais: document.getElementById('form-pais').value.trim(),
+        anio: document.getElementById('form-anio').value.trim(),
+        valorNominal: document.getElementById('form-valor').value.trim(),
+        divisa: document.getElementById('form-divisa').value.trim(),
+        serie: document.getElementById('form-serie').value.trim(),
+        kmCode: document.getElementById('form-km').value.trim(),
+        material: document.getElementById('form-material').value.trim() || 'Papel',
+        calidad: document.getElementById('form-calidad').value,
+        rareza: document.getElementById('form-rareza').value,
+        cantidad: Math.max(1, parseInt(document.getElementById('form-cantidad').value, 10) || 1),
+        costo: Math.max(0, parseFloat(document.getElementById('form-costo').value) || 0),
+        valorMercado: Math.max(0, parseFloat(document.getElementById('form-mercado').value) || 0),
+        precioMinRefES: Math.max(0, parseFloat(document.getElementById('form-refes').value) || 0),
+        enCirculacion: document.getElementById('form-circulacion').checked,
+        curiosidades: document.getElementById('form-curiosidades').value.trim(),
+        notas: document.getElementById('form-notas').value.trim(),
+        fotoAnverso: formImgs.anverso,
+        fotoReverso: formImgs.reverso
+      };
+      const idx = items.findIndex(x => x.id === obj.id);
+      if (idx >= 0) items[idx] = obj; else items.unshift(obj);
+      saveState(); closeEditModal(); renderCatalog();
+      showToast('Pieza guardada en Pecunic.', 'success');
+    }
+
+    function confirmDeleteCurrent() {
+      const id = Number(document.getElementById('form-id').value);
+      openConfirm('Eliminar pieza', '¿Seguro que quieres eliminar esta pieza del catálogo?', () => {
+        items = items.filter(x => x.id !== id);
+        saveState(); closeEditModal(); renderCatalog();
+        showToast('Pieza eliminada.', 'info');
+      });
+    }
+
+    function aiCompleteCurrentItem() {
+      const pais = document.getElementById('form-pais').value.trim() || 'País';
+      const val = document.getElementById('form-valor').value.trim() || 'Valor';
+      const anio = document.getElementById('form-anio').value.trim() || 's/f';
+      document.getElementById('form-curiosidades').value = `Ejemplar de ${pais} (${anio}) con valor nominal de ${val}. Consulta las 6 tiendas españolas de referencia para contrastar tirada y estado.`;
+      showToast('Curiosidades y datos base completados.', 'success');
+    }
+
+    function aiValuateCurrentItem() {
+      const cur = parseFloat(document.getElementById('form-mercado').value) || 0;
+      const base = cur > 0 ? cur : 3.5;
+      const est = Number((base * 1.05).toFixed(2));
+      document.getElementById('form-mercado').value = est;
+      document.getElementById('form-refes').value = Number((est * 0.78).toFixed(2));
+      showToast('Valor de mercado estimado actualizado (€ base).', 'success');
+    }
+
+    function openViewerModal(id) {
+      const i = items.find(x => x.id === id); if (!i) return;
+      document.getElementById('viewer-title').textContent = i.nombre;
+      document.getElementById('viewer-sub').textContent = `${tipoLabel(i.tipo)} · ${i.pais} · ${i.anio || 's/f'} · ${i.rareza || 'Común'}`;
+      document.getElementById('viewer-anv').innerHTML = i.fotoAnverso ? `<img src="${i.fotoAnverso}" alt="Anverso"/>` : `<div class="item-placeholder"><div class="val">${esc(i.valorNominal)} ${esc(i.divisa || '')}</div><div class="cur">Sin foto de anverso</div></div>`;
+      document.getElementById('viewer-rev').innerHTML = i.fotoReverso ? `<img src="${i.fotoReverso}" alt="Reverso"/>` : `<div class="item-placeholder"><div class="cur">Sin foto de reverso</div></div>`;
+      document.getElementById('viewer-curio').textContent = i.curiosidades || '';
+      document.getElementById('viewer-links').innerHTML = shopLinksHtml(i);
+      document.getElementById('viewer-edit-btn').onclick = () => { closeViewerModal(); openEditModal(i.id); };
+      document.getElementById('viewer-modal').classList.remove('hidden');
+    }
+    function closeViewerModal() { document.getElementById('viewer-modal').classList.add('hidden'); }
+
+    /* =========================================================================
+       VALORACIÓN EN LOTE (CON BARRA DE PROGRESO Y TABLA DE REVISIÓN)
+       ========================================================================= */
+    async function openBatchModal() {
+      document.getElementById('batch-modal').classList.remove('hidden');
+      document.getElementById('batch-step-progress').classList.remove('hidden');
+      document.getElementById('batch-step-review').classList.add('hidden');
+      document.getElementById('batch-footer-review').classList.add('hidden');
+
+      batchResults = [];
+      for (let idx = 0; idx < items.length; idx++) {
+        const it = items[idx];
+        document.getElementById('batch-label').textContent = `Analizando: ${it.nombre}`;
+        document.getElementById('batch-sub').textContent = `${idx + 1} / ${items.length}`;
+        document.getElementById('batch-bar').style.width = `${Math.round(((idx + 1) / items.length) * 100)}%`;
+        const mkt = Number(it.valorMercado) > 0 ? Number(it.valorMercado) : 2.0;
+        const ref = Number(it.precioMinRefES) > 0 ? Number(it.precioMinRefES) : Number((mkt * 0.75).toFixed(2));
+        batchResults.push({ id: it.id, nombre: it.nombre, rareza: it.rareza || 'Común', valorMercado: mkt, precioMinRefES: ref });
+        if (idx % 12 === 0) await new Promise(r => setTimeout(r, 25));
+      }
+
+      document.getElementById('batch-step-progress').classList.add('hidden');
+      document.getElementById('batch-step-review').classList.remove('hidden');
+      document.getElementById('batch-footer-review').classList.remove('hidden');
+      document.getElementById('batch-tbody').innerHTML = batchResults.map((r, i) => `
+        <tr>
+          <td><strong>${esc(r.nombre)}</strong></td>
+          <td><select class="batch-in" data-i="${i}" data-f="rareza">${['Común','Poco común','Escaso','Raro','Muy raro'].map(o => `<option value="${o}" ${r.rareza === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
+          <td class="num"><input type="number" step="0.01" class="batch-in" style="width:90px;text-align:right;" value="${r.valorMercado.toFixed(2)}" data-i="${i}" data-f="valorMercado"/></td>
+          <td class="num"><input type="number" step="0.01" class="batch-in" style="width:90px;text-align:right;" value="${r.precioMinRefES.toFixed(2)}" data-i="${i}" data-f="precioMinRefES"/></td>
+        </tr>`).join('');
+    }
+    function closeBatchModal() { document.getElementById('batch-modal').classList.add('hidden'); }
+    function applyBatchResults() {
+      document.querySelectorAll('.batch-in').forEach(el => {
+        const i = Number(el.dataset.i), f = el.dataset.f;
+        batchResults[i][f] = f === 'rareza' ? el.value : (parseFloat(el.value) || 0);
+      });
+      batchResults.forEach(r => {
+        const it = items.find(x => x.id === r.id);
+        if (it) { it.valorMercado = r.valorMercado; it.precioMinRefES = r.precioMinRefES; it.rareza = r.rareza; }
+      });
+      saveState(); closeBatchModal(); renderCatalog();
+      showToast('Valoraciones actualizadas en toda la colección.', 'success');
+    }
+
+    /* =========================================================================
+       ESCÁNER IA
+       ========================================================================= */
+    function handleScanImage(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        const img = document.getElementById('scan-preview');
+        img.src = e.target.result; img.classList.remove('hidden');
+        document.getElementById('scan-drop-text').classList.add('hidden');
+      };
+      r.readAsDataURL(f);
+    }
+    function resetScanner() {
+      document.getElementById('scan-file').value = '';
+      document.getElementById('scan-preview').classList.add('hidden');
+      document.getElementById('scan-drop-text').classList.remove('hidden');
+      document.getElementById('scan-query').value = '';
+      document.getElementById('scan-result').classList.add('hidden');
+    }
+    function checkScannerMatch() {
+      const tipo = document.getElementById('scan-tipo').value;
+      const q = document.getElementById('scan-query').value.trim().toLowerCase();
+      const matches = q ? items.filter(i => i.tipo === tipo && `${i.nombre} ${i.pais} ${i.anio}`.toLowerCase().includes(q)) : [];
+      const box = document.getElementById('scan-match-box');
+      if (matches.length) {
+        box.className = 'match-alert found';
+        box.innerHTML = `<strong>¡Ya existe en tu colección!</strong> ${matches.map(m => esc(m.nombre)).join(', ')}`;
+      } else {
+        box.className = 'match-alert new';
+        box.innerHTML = `<strong>No se encontraron coincidencias exactas.</strong> Puedes consultar su precio en las 6 tiendas de referencia.`;
+      }
+      document.getElementById('scan-ext-links').innerHTML = shopLinksHtml({ tipo, pais: q, valorNominal: '', anio: '' });
+      document.getElementById('scan-result').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       LISTA DE DESEOS
+       ========================================================================= */
+    function renderWishes() {
+      document.getElementById('badge-deseos').textContent = wishes.length;
+      const tb = document.getElementById('wish-tbody');
+      if (!wishes.length) {
+        tb.innerHTML = '<tr><td colspan="7" class="center" style="padding:22px;color:var(--text-sepia-muted);">Sin piezas en la lista de deseos.</td></tr>';
+        return;
+      }
+      tb.innerHTML = wishes.map(w => `
+        <tr>
+          <td><span class="badge badge-${w.tipo}">${tipoLabel(w.tipo)}</span></td>
+          <td><strong>${esc(w.pais)}</strong></td>
+          <td>${esc(w.valor)}</td>
+          <td>${esc(w.anio || '—')}</td>
+          <td class="num">${formatMoney(w.precioObjetivo)}</td>
+          <td>${esc(w.notas || '—')}</td>
+          <td class="center"><button class="btn btn-sm btn-danger" onclick="deleteWish(${w.id})">Borrar</button></td>
+        </tr>`).join('');
+    }
+    function addWish(ev) {
+      ev.preventDefault();
+      wishes.unshift({
+        id: Date.now(),
+        tipo: document.getElementById('wish-tipo').value,
+        pais: document.getElementById('wish-pais').value.trim(),
+        valor: document.getElementById('wish-valor').value.trim(),
+        anio: document.getElementById('wish-anio').value.trim(),
+        precioObjetivo: (parseFloat(document.getElementById('wish-precio').value) || 0) / getCur().rate,
+        notas: document.getElementById('wish-notas').value.trim()
+      });
+      saveState(); ev.target.reset(); renderWishes();
+      showToast('Añadido a la lista de deseos.', 'success');
+    }
+    function deleteWish(id) { wishes = wishes.filter(w => w.id !== id); saveState(); renderWishes(); }
+
+    /* =========================================================================
+       CONFIGURACIÓN, PERFIL, AMIGOS Y LEGAL
+       ========================================================================= */
+    function renderConfig() {
+      document.getElementById('cfg-nick').value = config.nick;
+      document.getElementById('cfg-email').value = config.email;
+      document.getElementById('cfg-edad').value = config.edad;
+      document.getElementById('cfg-sexo').value = config.sexo;
+      document.getElementById('cfg-localidad').value = config.localidad;
+      document.getElementById('cfg-pais').value = config.pais;
+      document.getElementById('cfg-privacidad').value = config.privacidad;
+      document.getElementById('cfg-age-ok').checked = !!config.ageOk;
+      renderFriends();
+    }
+    function updateProfile() {
+      config.nick = document.getElementById('cfg-nick').value.trim() || 'Coleccionista';
+      config.email = document.getElementById('cfg-email').value.trim();
+      config.edad = document.getElementById('cfg-edad').value;
+      config.sexo = document.getElementById('cfg-sexo').value;
+      config.localidad = document.getElementById('cfg-localidad').value.trim();
+      config.pais = document.getElementById('cfg-pais').value.trim();
+      config.privacidad = document.getElementById('cfg-privacidad').value;
+      config.ageOk = document.getElementById('cfg-age-ok').checked;
+      saveState(); applyBrandingAndI18n();
+    }
+    function renderFriends() {
+      const box = document.getElementById('friends-list');
+      box.innerHTML = friends.length
+        ? friends.map((f, i) => `<span class="friend-chip">@${esc(f)} <button type="button" style="border:none;background:none;cursor:pointer;color:var(--color-perdida);font-weight:bold;" onclick="removeFriend(${i})">×</button></span>`).join('')
+        : '<span style="font-size:12px;color:var(--text-sepia-muted);">Aún no has añadido amigos.</span>';
+    }
+    function addFriend() {
+      const v = document.getElementById('friend-input').value.trim().replace(/^@/, '');
+      if (!v) return;
+      if (!friends.includes(v)) friends.push(v);
+      document.getElementById('friend-input').value = '';
+      saveState(); renderFriends();
+    }
+    function removeFriend(i) { friends.splice(i, 1); saveState(); renderFriends(); }
+
+    function openLegalModal(type) {
+      const titles = { rgpd: 'Privacidad (RGPD / LOPDGDD)', ccpa: 'Aviso de Privacidad EE. UU. (CCPA / CPRA)', terminos: 'Términos y Condiciones' };
+      const body = {
+        rgpd: '<p><strong>Almacenamiento local:</strong> Pecunic guarda tu colección, fotos y perfil exclusivamente en tu navegador (localStorage). No vendemos ni transferimos datos a terceros.</p><p><strong>Tus derechos:</strong> Puedes ejercer portabilidad y supresión total en cualquier momento desde Configuración.</p>',
+        ccpa: '<p><strong>No Sell / Do Not Share:</strong> Pecunic no vende ni comparte información personal. Los usuarios de California y otros estados de EE. UU. disponen de exportación y borrado inmediato.</p>',
+        terminos: '<p><strong>Aviso sobre tasaciones:</strong> Los valores de mercado mostrados son estimaciones orientativas y no constituyen tasación oficial ni oferta vinculante. Verifica siempre el estado físico del ejemplar.</p>'
+      };
+      document.getElementById('legal-title').textContent = titles[type];
+      document.getElementById('legal-body').innerHTML = body[type];
+      document.getElementById('legal-modal').classList.remove('hidden');
+    }
+    function closeLegalModal() { document.getElementById('legal-modal').classList.add('hidden'); }
+
+    function openConfirm(title, msg, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      document.getElementById('confirm-ok').onclick = () => { closeConfirmModal(); onOk(); };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
+    function confirmWipeAllData() {
+      openConfirm('Borrar cuenta y datos', 'Se eliminarán todos tus datos locales y se restaurarán los 61 billetes iniciales. ¿Continuar?', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+    }
+
+    /* =========================================================================
+       EXPORTAR CSV / JSON
+       ========================================================================= */
+    function exportCSV() {
+      const h = ['ID','Tipo','Nombre','País','Año','Valor','Divisa','KM/Pick','Material','Calidad','Rareza','Cantidad','Costo EUR','Mercado EUR','Ref Min ES EUR','En Circulación','Curiosidades'];
+      const rows = items.map(i => [i.id,tipoLabel(i.tipo),i.nombre,i.pais,i.anio,i.valorNominal,i.divisa,i.kmCode||'',i.material||'',i.calidad||'',i.rareza||'Común',i.cantidad||1,i.costo||0,i.valorMercado||0,i.precioMinRefES||0,i.enCirculacion?'Sí':'No',i.curiosidades||''].map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(','));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + [h.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'pecunic_catalogo.csv';
+      a.click();
+      showToast('CSV exportado.', 'success');
+    }
+    function exportJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ items, wishes, friends, config }, null, 2)], { type: 'application/json' }));
+      a.download = 'pecunic_datos.json';
+      a.click();
+      showToast('JSON exportado.', 'success');
+    }
+
+    /* =========================================================================
+       INICIALIZACIÓN
+       ========================================================================= */
+    ['filter-search','filter-pais','filter-material','filter-rareza','filter-circulacion','sort-by','filter-duplicados'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'filter-search' ? 'input' : 'change', renderCatalog);
+    });
+    populateSelectors();
+    loadState();
+    applyBrandingAndI18n();
+    renderCatalog();
+  </script>
+</body>
+</html>
